@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Plot Twisted: Cinema Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Roboto:wght@400;700;900&family=VT323&family=Bungee&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+    <style>
+/* --- THEME & ANIMATIONS --- */
+:root {
+    --bg-color: #ffffff; 
+    --text-color: #2c2c2c; 
+    --surface-color: #f1f5f9; 
+    --primary-color: #007bff; 
+    --key-bg-color: #f1f5f9;
+    --key-text-color: #2c2c2c;
+    --disabled-key-bg: #adb5bd;
+    --disabled-key-text: #6c757d;
+    --accent-pen-red: #d90429;
+    --accent-pen-green: #2a9d8f;
+    --font-display: 'Patrick Hand', cursive;
+    --font-body: 'Roboto', sans-serif;
+    --font-ticket: 'VT323', monospace;
+}
+
+body.dark-mode {
+    --bg-color: #121212;
+    --text-color: #e0e0e0;
+    --surface-color: #2c2c2c;
+    --primary-color: #3a86ff;
+    --key-bg-color: #444;
+    --key-text-color: #e0e0e0;
+}
+
+/* --- OCEAN THEME --- */
+body.ocean-theme {
+    --bg-color: #0a1628;
+    --text-color: #e0f7ff;
+    --surface-color: #1a2f4a;
+    --primary-color: #00d4ff;
+    --accent-pen-red: #ff6b9d;
+    --accent-pen-green: #4ecdc4;
+    --key-bg-color: #2a4563;
+    --key-text-color: #e0f7ff;
+}
+
+body.ocean-theme .logo,
+body.ocean-theme .logo-small {
+    color: #00d4ff;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+/* --- NEON THEME --- */
+body.neon-theme {
+    --bg-color: #000000;
+    --text-color: #ffffff;
+    --surface-color: #1a001a;
+    --primary-color: #00ffff; /* Cyan */
+    --accent-pen-red: #ff00ff; /* Magenta */
+    --accent-pen-green: #39ff14; /* Neon Green */
+    --key-bg-color: transparent;
+    --key-text-color: #00ffff;
+    --disabled-key-bg: #333;
+    --disabled-key-text: #555;
+}
+
+body.neon-theme .logo,
+body.neon-theme .logo-small {
+    color: #ff00ff;
+    text-shadow: 0 0 5px #fff, 0 0 10px #ff00ff, 0 0 15px #ff00ff;
+}
+
+body.neon-theme .btn {
+    background-color: transparent;
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    text-shadow: 0 0 2px var(--primary-color);
+    box-shadow: 0 0 5px var(--primary-color), inset 0 0 5px var(--primary-color);
+}
+
+body.neon-theme .btn:active {
+    color: #000;
+    background-color: var(--primary-color);
+    box-shadow: 0 0 10px var(--primary-color);
+}
+
+body.neon-theme .category-btn {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 5px var(--primary-color);
+}
+
+body.neon-theme .category-btn.selected {
+    background-color: rgba(0, 255, 255, 0.1);
+    box-shadow: 0 0 15px var(--primary-color), inset 0 0 10px var(--primary-color);
+}
+
+body.neon-theme .screen-box {
+    background-color: rgba(0,0,0,0.5);
+    border: 1px solid var(--primary-color);
+    box-shadow: 0 0 15px var(--primary-color);
+}
+
+body.neon-theme .key {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 3px var(--primary-color);
+}
+
+body.neon-theme .receipt-container {
+    border-color: var(--primary-color);
+    color: var(--text-color);
+    background-color: #111;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+.animate-shake { animation: shake 0.5s ease-in-out; }
+
+/* --- BASE & LAYOUT --- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { 
+    height: 100vh; max-height: 100vh; overflow: hidden; 
+    font-family: var(--font-body); background-color: var(--bg-color); 
+    color: var(--text-color); -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.app-container {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; position: relative;
+}
+.screen {
+    display: none; flex-direction: column; align-items: center; justify-content: flex-start;
+    width: 100%; height: 100%; opacity: 1; background-color: var(--bg-color);
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 5; transition: opacity 0.4s ease-in-out, background-color 0.3s ease; padding: 20px;
+}
+.screen.active { display: flex; z-index: 10; }
+.screen:not(.active) { opacity: 0; pointer-events: none; z-index: 1; }
+
+.screen-content {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    width: 100%; max-width: 700px; height: 100%; text-align: center;
+}
+
+/* --- GENERAL UI ELEMENTS --- */
+.logo { font-family: var(--font-display); color: var(--text-color); font-size: clamp(2.5rem, 10vw, 3.5rem); margin-bottom: 30px; }
+.logo.logo-small { font-size: clamp(2rem, 8vw, 2.5rem); margin-bottom: 20px; flex-shrink: 0; }
+.btn {
+    font-family: var(--font-display); font-size: 1.3rem; text-transform: uppercase;
+    cursor: pointer; border: 2px solid var(--text-color); background: transparent; color: var(--text-color);
+    padding: 15px 25px; transition: all 0.2s ease; margin: 8px; border-radius: 8px;
+    box-shadow: 3px 3px 0px var(--text-color); width: 100%; max-width: 320px;
+}
+.btn:active { transform: translate(3px, 3px) scale(0.98); box-shadow: 0 0 0 var(--text-color); }
+.btn.disabled, .btn:disabled { 
+    opacity: 0.5; 
+    pointer-events: none; 
+    background-color: var(--disabled-key-bg);
+    color: var(--disabled-key-text);
+    box-shadow: none;
+}
+#startScreen .screen-content { justify-content: center; }
+#startScreen .main-buttons { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; }
+#startScreen .sub-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 320px; margin-top: 20px; }
+#startScreen .sub-buttons .btn { font-size: 1.1rem; padding: 12px 15px; }
+
+/* --- CATEGORY SCREEN (Mobile Redesign) --- */
+#categoryScreen .screen-content { max-width: 500px; }
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    width: 100%;
+    overflow-y: auto;
+    padding: 5px 5px 80px 5px; /* Add padding at the bottom for scroll visibility */
+    flex-grow: 1;
+}
+.category-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--surface-color);
+    border: 2px solid var(--text-color);
+    border-radius: 12px;
+    padding: 15px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    height: 130px;
+    box-shadow: 3px 3px 0px var(--text-color);
+}
+.category-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+}
+.category-btn.selected {
+    border-color: var(--primary-color);
+    background-color: #e9f3ff;
+}
+body.dark-mode .category-btn.selected { background-color: #2a3a5c; }
+.category-btn .poster-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    line-height: 1;
+}
+.category-btn .tape-label { font-weight: 700; font-size: 1rem; color: var(--text-color); }
+.bottom-bar { padding-top: 15px; width: 100%; background: var(--bg-color); flex-shrink: 0; }
+.scroll-indicator {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-top: 10px;
+    animation: bounce 2s infinite;
+}
+
+/* --- GAME SCREEN --- */
+#gameScreen { padding: 0; }
+
+/* Hide hint system */
+#hintBtn, #hintsDisplay, .hint-subtitle { display: none !important; }
+
+/* === UNIVERSAL ADAPTIVE HEADER === */
+.game-header { 
+    width: 100%; 
+    padding: 12px 15px; 
+    background: var(--surface-color); 
+    border-bottom: 2px solid var(--primary-color); 
+    flex-shrink: 0; 
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20; 
+}
+
+.header-row-1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+}
+
+.header-row-2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: nowrap;
+}
+
+.stat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.stat-label {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-color);
+    opacity: 0.7;
+}
+
+.stat-value {
+    font-family: var(--font-ticket);
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.finish-btn { 
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.game-header .btn-small { 
+    padding: 6px 14px; 
+    font-size: 0.9rem; 
+    margin: 0; 
+    box-shadow: none; 
+    max-width: none; 
+    width: auto; 
+    background-color: #a9a9a9; 
+    border-color: #999; 
+    color: #fff; 
+}
+
+/* Desktop: Hide row 2, show category in row 1 */
+@media (min-width: 601px) {
+    .header-row-2 {
+        display: none;
+    }
+}
+
+/* Mobile: Show category in row 2 only */
+@media (max-width: 600px) {
+    .header-row-1 .stat-item:nth-child(2) {
+        display: none;
+    }
+}
+
+#game-content-area { 
+    width: 100%; 
+    flex-grow: 1; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: flex-start; 
+    padding: 0px 20px 0px 20px; 
+    overflow-y: hidden;
+    margin-top: -10px; /* Pull everything up! */
+}
+.screen-box { 
+    background: var(--surface-color); 
+    border: none; 
+    box-shadow: 0 0 20px var(--primary-color); 
+    padding: 15px 20px; 
+    border-radius: 10px; 
+    font-size: 1.2rem; 
+    line-height: 1.5; 
+    margin: 0px auto 8px auto; 
+    width: 100%; 
+    max-width: 600px; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    text-align: center;
+    height: 140px;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+#clueText {
+    width: 100%;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--text-color);
+}
+.hint-subtitle {
+    width: 100%;
+    min-height: 0;
+}
+.screen-box .clue-feedback { font-size: 1.4rem; font-family: var(--font-display); }
+.screen-box .clue-feedback.correct { color: var(--accent-pen-green); }
+.screen-box .clue-feedback.incorrect { color: var(--accent-pen-red); }
+
+.action-btn-row { display: flex; justify-content: center; gap: 15px; margin-bottom: 8px; width: 100%; max-width: 600px; flex-shrink: 0; }
+.action-btn-row .btn { flex-grow: 0; padding: 10px 20px; font-size: 1.1rem; min-width: 140px; max-width: 180px; }
+.word-display { 
+    font-family: var(--font-ticket); 
+    font-size: clamp(1.4rem, 5.5vw, 1.9rem); 
+    letter-spacing: 3px; 
+    margin-bottom: 15px; 
+    text-align: center; 
+    min-height: 60px; 
+    padding: 15px 10px; 
+    border-radius: 6px; 
+    background-color: var(--surface-color); 
+    width: 100%; 
+    max-width: 600px; 
+    word-break: keep-all;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid var(--primary-color);
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+/* Hide scrollbar but keep functionality */
+.word-display::-webkit-scrollbar {
+    height: 3px;
+}
+.word-display::-webkit-scrollbar-track {
+    background: transparent;
+}
+.word-display::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 3px;
+}
+
+#keyboard-area { width: 100%; padding: 5px 10px 10px 10px; background: var(--bg-color); flex-shrink: 0; position: relative; }
+.keyboard { display: flex; flex-direction: column; gap: 9px; max-width: 700px; margin: 0 auto; }
+.keyboard-row { display: flex; justify-content: center; gap: 7px; }
+.key { font-family: var(--font-body); font-weight: bold; height: 55px; flex-grow: 1; font-size: 1.1rem; border: 1px solid #ccc; border-radius: 6px; background-color: var(--key-bg-color); color: var(--key-text-color); cursor: pointer; transition: all 0.15s ease; padding: 0 5px; }
+.key:active { 
+    transform: scale(0.92) translateY(2px); 
+    box-shadow: 0 0 8px var(--primary-color);
+    background-color: var(--primary-color);
+    color: var(--bg-color);
+}
+.key:hover:not(.disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.key.disabled { background-color: var(--disabled-key-bg); color: var(--disabled-key-text); pointer-events: none; opacity: 0.7; }
+
+#continue-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 100; }
+#continue-overlay.visible { display: flex; }
+#continue-overlay .btn { background-color: var(--primary-color); color: #000; border: none; }
+
+/* Voice Recognition Styles */
+.btn.listening {
+    background-color: #ff4444 !important;
+    color: white !important;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.voice-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.voice-modal.active {
+    display: flex;
+}
+
+.voice-modal-content {
+    background: var(--surface-color);
+    border: 2px solid var(--primary-color);
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+}
+
+.voice-modal h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: var(--text-color);
+}
+
+.voice-transcript {
+    font-family: var(--font-ticket);
+    font-size: 1.8rem;
+    color: var(--primary-color);
+    margin: 20px 0;
+    padding: 15px;
+    background: var(--bg-color);
+    border-radius: 8px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.voice-modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: center;
+}
+
+.voice-modal-buttons .btn {
+    flex: 1;
+    max-width: 200px;
+}
+
+/* --- SETTINGS, GAME OVER, ETC. --- */
+#settingsScreen .screen-content, #creditsScreen .screen-content { justify-content: flex-start; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; width: 100%; max-width: 800px; margin-bottom: 20px;}
+.setting-item { background: var(--surface-color); border: 1px solid #ccc; padding: 15px; text-align: center; border-radius: 5px; }
+body.dark-mode .setting-item { border-color: #444; }
+.setting-title { font-family: var(--font-display); font-size: 1.2rem; color: var(--text-color); }
+.toggle-switch { width: 50px; height: 25px; background: #ccc; cursor: pointer; border: 1px solid #aaa; position: relative; border-radius: 15px; margin: 10px auto 0; }
+.toggle-switch.active { background: var(--accent-pen-green); }
+
+/* Pass & Play Styles */
+.player-setup {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.player-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.player-input-group label {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text-color);
+}
+
+.player-input-group input {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    padding: 12px;
+    border: 2px solid var(--text-color);
+    border-radius: 8px;
+    background: var(--bg-color);
+    color: var(--text-color);
+    text-align: center;
+}
+
+.mode-info {
+    font-size: 0.95rem;
+    color: var(--text-color);
+    opacity: 0.8;
+    max-width: 400px;
+    line-height: 1.5;
+    margin: 10px 0 20px 0;
+}
+
+.handoff-box {
+    background: var(--surface-color);
+    border: 3px solid var(--primary-color);
+    border-radius: 15px;
+    padding: 40px;
+    text-align: center;
+    max-width: 500px;
+    box-shadow: 0 0 30px var(--primary-color);
+}
+
+.handoff-title {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.handoff-message {
+    font-size: 1.2rem;
+    color: var(--text-color);
+    margin-bottom: 30px;
+}
+
+.help-request-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.help-request-modal.active {
+    display: flex;
+}
+
+.help-request-content {
+    background: var(--surface-color);
+    border: 3px solid var(--accent-pen-green);
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+}
+
+.help-request-content h3 {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--accent-pen-green);
+    margin-bottom: 20px;
+}
+
+.help-request-content p {
+    font-size: 1.1rem;
+    color: var(--text-color);
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.help-request-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.help-request-buttons .btn {
+    flex: 1;
+    max-width: 200px;
+}
+
+
+.settings-section-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin: 20px 0 15px 0;
+    text-align: center;
+}
+
+.theme-grid {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.theme-btn {
+    background: var(--surface-color);
+    border: 3px solid transparent;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    width: 140px;
+}
+
+.theme-btn:hover {
+    transform: translateY(-2px);
+}
+
+.theme-btn.selected {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 15px var(--primary-color);
+}
+
+.theme-preview {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    border: 2px solid var(--text-color);
+    opacity: 0.9;
+}
+
+.default-preview {
+    background: linear-gradient(135deg, #ffffff 50%, #007bff 50%);
+}
+
+.neon-preview {
+    background: linear-gradient(135deg, #000000 50%, #00ffff 50%);
+    box-shadow: 0 0 10px #ff00ff;
+}
+
+.ocean-preview {
+    background: linear-gradient(135deg, #0a1628 50%, #00d4ff 50%);
+}
+
+.theme-name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--text-color);
+}
+.toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; background: white; transition: transform 0.3s ease; border-radius: 50%; }
+.toggle-switch.active::after { transform: translateX(25px); }
+.length-btn { padding: 6px 10px; border: 2px solid var(--primary-color); background: transparent; color: var(--primary-color); font-family: var(--font-display); font-size: 0.8rem; cursor: pointer; border-radius: 5px; margin: 5px; }
+.length-btn.selected { background: var(--primary-color); color: #fff; }
+
+#gameOverScreen, #creditsScreen { background-color: #fff; color: #2c2c2c; justify-content: center; }
+body.dark-mode #gameOverScreen, body.dark-mode #creditsScreen,
+body.neon-theme #gameOverScreen, body.neon-theme #creditsScreen { background-color: var(--bg-color); color: var(--text-color); }
+.receipt-container { background: #faf8f0; border: 1px solid #ccc; width: 100%; max-width: 350px; padding: 20px; font-family: var(--font-ticket); font-size: 1.2rem; box-shadow: 5px 5px 15px rgba(0,0,0,0.2); text-align: center; color: #2c2c2c; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+body.dark-mode .receipt-container { background-color: var(--surface-color); border-color: #444; color: var(--text-color); }
+.receipt-header { font-size: 1.5rem; text-transform: uppercase; border-bottom: 1px dashed #999; padding-bottom: 10px; margin-bottom: 10px; }
+body.dark-mode .receipt-header { border-bottom-color: #555; }
+.receipt-list { list-style: none; padding: 0; margin: 0; text-align: left; }
+.receipt-list li { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.receipt-total { border-top: 1px dashed #999; padding-top: 10px; margin-top: 10px; font-weight: bold; font-size: 1.4rem; }
+body.dark-mode .receipt-total { border-top-color: #555; }
+
+.credits-roll { width: 100%; max-width: 600px; height: 80%; overflow: auto; background: var(--surface-color); border-radius: 8px; padding: 15px; }
+.credit-item { margin-bottom: 15px; text-align: center; font-size: 1.2rem; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+.credit-item:last-child { border-bottom: none; }
+.credit-item .title { font-family: var(--font-body); font-weight: 700; color: var(--primary-color); }
+.credit-item .status-correct { font-family: var(--font-ticket); color: var(--accent-pen-green); }
+.credit-item .status-incorrect { font-family: var(--font-ticket); color: var(--accent-pen-red); }
+#creditsScreen .end-buttons { margin-top: 20px; }
+
+.confirm-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+.confirm-modal.active { display: flex; }
+.confirm-box { background: var(--bg-color); padding: 30px; border: 2px solid var(--text-color); text-align: center; box-shadow: 5px 5px 15px rgba(0,0,0,0.3); border-radius: 8px; }
+.confirm-box h3 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 20px; }
+.confirm-box .btn-row { display: flex; gap: 10px; }
+
+/* How to Play Screen */
+#howToPlayScreen .screen-content {
+    justify-content: flex-start;
+}
+.how-to-play-scroll-box {
+    width: 100%;
+    max-width: 500px;
+    overflow-y: auto;
+    padding-right: 15px; /* for scrollbar */
+    flex-grow: 1;
+    text-align: left;
+}
+.how-to-play-scroll-box h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    color: var(--primary-color);
+}
+.how-to-play-scroll-box p, .how-to-play-scroll-box li {
+    margin-bottom: 15px;
+    line-height: 1.6;
+}
+.how-to-play-scroll-box ul {
+    list-style-position: inside;
+    padding-left: 0;
+}
+#howToPlayScreen .btn {
+    margin-top: 20px;
+    flex-shrink: 0;
+}
+
+/* Modes list */
+.modes-list { width: 100%; max-width: 520px; }
+.mode-card { background: var(--surface-color); border: 1px solid #ddd; padding: 12px; margin-bottom: 12px; border-radius: 10px; }
+.mode-desc { 
+    margin-top: 15px; 
+    font-size: 0.9rem; 
+    color: var(--text-color); 
+    opacity: 0.8;
+    max-width: 280px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.4;
+}
+
+/* === COMPACT MOBILE SPACING FIX === */
+:root { --keyboard-lift: 12px; }
+
+/* REPLACED the two old #game-content-area rules with this single block.
+  - justify-content: flex-start; MOVES content up (was 'center')
+  - flex: 1 1 auto; & overflow-y: auto; ensure it fills space and scrolls
+  - padding-bottom: calc(...); uses the JS variable --kbui to dynamically
+    add space for the keyboard, plus 20px of breathing room.
+*/
+#game-content-area {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* MOVED UP: Was 'center' */
+  flex: 1 1 auto; /* ADDED: To fill space */
+  overflow-y: auto; /* ADDED: To allow scrolling */
+  /* This padding adds top/horizontal space AND dynamic bottom space */
+  padding: 20px 20px calc(var(--kbui, 90px) + 20px) 20px;
+}
+
+.word-display { margin-bottom: 12px; }
+.action-btn-row { margin-bottom: 12px; }
+
+#keyboard-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: env(safe-area-inset-bottom);
+  transform: translateY(calc(-1 * var(--keyboard-lift)));
+  z-index: 1000;
+  background: var(--bg-color);
+}
+
+/* Auto-resize clue box instead of fixed height */
+#clueText { max-height: 30vh; overflow-y: auto; }
+
+#clueText { margin-bottom: 16px; }
+.word-display { margin-top: 12px; margin-bottom: 20px; }
+.action-btn-row { margin-bottom: 20px; }
+
+/* Blitz timer (injected element) */
+.blitz-timer-wrap { width: 100%; max-width: 700px; height: 10px; background: #e6e6e6; border-radius: 999px; overflow: hidden; margin: 8px auto 4px auto; }
+.blitz-timer-bar { height: 100%; width: 100%; background: var(--primary-color); transition: width 0.1s linear; }
+
+/* === HINT SUBTITLE SYSTEM === */
+.hint-subtitle {
+    margin-top: 10px;
+    font-size: 0.75rem; /* 50% smaller than clue */
+    font-family: var(--font-display); /* Same font as clue */
+    color: var(--text-color); /* Same black color */
+    text-align: center;
+    opacity: 0; /* Hidden by default */
+    visibility: hidden;
+    transition: opacity 0.3s ease-out, visibility 0.3s ease-out;
+    line-height: 1.4;
+    min-height: 20px;
+}
+
+.hint-subtitle.visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+}
+
+body.dark-mode .hint-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+body.neon-theme .hint-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+    </style>
+</head>
+<body>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+        <div id="startScreen" class="screen active">
+            <div class="screen-content">
+                <h1 class="logo">Plot Twisted</h1>
+                <div class="main-buttons">
+                    <button class="btn" id="startGameBtn">Start Game</button>
+                </div>
+                 <div class="sub-buttons">
+                    <button class="btn" id="dailyChallengeBtn">Daily Challenge</button>
+                    <button class="btn" id="moreModesBtn">More Modes</button>
+                    <button class="btn" id="settingsBtn">Settings</button>
+                    <button class="btn" id="howToPlayBtn">How to Play</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="dailyChallengeScreen" class="screen">
+            <div class="screen-content">
+                 <div class="logo logo-small">Daily Challenge</div>
+                 <p>Coming Soon!</p>
+                 <button class="btn" id="dailyChallengeBackBtn">Back</button>
+            </div>
+        </div>
+
+        <div id="moreModesScreen" class="screen">
+            <div class="screen-content">
+                 <div class="logo logo-small">More Modes</div>
+
+                 <div class="modes-list">
+                    <div class="mode-card">
+                        <button class="btn" id="passPlayBtn">Pass & Play</button>
+                        <p class="mode-desc">Take turns on one device. Each player picks a category. Ask for help 3 times!</p>
+                    </div>
+                    <div class="mode-card">
+                        <button class="btn disabled" id="blitzBtn">Blitz 60 (Coming Soon)</button>
+                        <p class="mode-desc">You have 60 seconds to score as much as possible. Strikes still count. Go fast!</p>
+                    </div>
+                 </div>
+
+                 <button class="btn" id="moreModesBackBtn">Back</button>
+            </div>
+        </div>
+
+        <div id="passPlaySetupScreen" class="screen">
+            <div class="screen-content">
+                <div class="logo logo-small">Pass & Play Setup</div>
+                <div class="player-setup">
+                    <div class="player-input-group">
+                        <label for="player1Name">Player 1 Name</label>
+                        <input type="text" id="player1Name" placeholder="Enter name" maxlength="15" />
+                    </div>
+                    <div class="player-input-group">
+                        <label for="player2Name">Player 2 Name</label>
+                        <input type="text" id="player2Name" placeholder="Enter name" maxlength="15" />
+                    </div>
+                </div>
+                <p class="mode-info">Each player will choose their own category for 5 questions. You can ask for help 3 times during the game!</p>
+                <button class="btn" id="startPassPlayBtn">Start Game</button>
+                <button class="btn secondary" id="passPlaySetupBackBtn">Back</button>
+            </div>
+        </div>
+
+        <div id="handoffScreen" class="screen">
+            <div class="screen-content" style="justify-content: center;">
+                <div class="handoff-box">
+                    <h2 class="handoff-title" id="handoffTitle">Pass to Player 1</h2>
+                    <div class="handoff-message" id="handoffMessage">Get ready for your turn!</div>
+                    <button class="btn" id="handoffContinueBtn">I'm Ready!</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="settingsScreen" class="screen">
+            <div class="screen-content">
+                 <div class="logo logo-small">Settings</div>
+                 <div class="settings-grid">
+                    <div class="setting-item"><div class="setting-title">Dark Mode</div><div class="toggle-switch" id="darkModeToggle"></div></div>
+                    <div class="setting-item"><div class="setting-title">Sound FX</div><div class="toggle-switch" id="soundToggle"></div></div>
+                    <div class="setting-item"><div class="setting-title">Voice Input</div><div class="toggle-switch" id="voiceToggle"></div></div>
+                    <div class="setting-item"><div class="setting-title">Game Length</div><div class="game-length-selector" id="gameLengthSelector"><button class="length-btn" data-count="5">5</button><button class="length-btn" data-count="10">10</button><button class="length-btn" data-count="15">15</button></div></div>
+                 </div>
+                 <div class="settings-section-title">Theme</div>
+                 <div class="theme-grid">
+                    <button class="theme-btn" data-theme="default">
+                        <div class="theme-preview default-preview"></div>
+                        <div class="theme-name">Default</div>
+                    </button>
+                    <button class="theme-btn" data-theme="neon">
+                        <div class="theme-preview neon-preview"></div>
+                        <div class="theme-name">Neon</div>
+                    </button>
+                    <button class="theme-btn" data-theme="ocean">
+                        <div class="theme-preview ocean-preview"></div>
+                        <div class="theme-name">Ocean</div>
+                    </button>
+                 </div>
+                 <button class="btn" id="settingsBackBtn">Back</button>
+            </div>
+        </div>
+
+        <div id="howToPlayScreen" class="screen">
+            <div class="screen-content">
+                <div class="logo logo-small">How To Play</div>
+                <div class="how-to-play-scroll-box">
+                    <h3>The Goal</h3>
+                    <p>Read the twisted plot summary and guess the correct movie title by selecting letters on the keyboard.</p>
+
+                    <h3>Game Rules</h3>
+                    <ul>
+                        <li><b>Standard Game:</b> Choose a category and play a round of 5, 10, or 15 questions.</li>
+                        <li><b>Strikes:</b> You have <b>3 strikes</b> for the entire game. Each incorrect letter guess uses one strike. If you run out of strikes, the game is over!</li>
+                        <li><b>Scoring:</b> Each correct answer is worth 100 points.</li>
+                    </ul>
+
+                    <h3>Daily Challenge</h3>
+                    <p>Test your skills with a unique set of 10 questions that are the same for everyone each day. You only get one attempt per day! After you finish, you'll get a special shareable summary of your results to compare with friends.</p>
+
+                    <h3>Game Controls</h3>
+                    <ul>
+                        <li><b>Skip:</b> Don't know the answer? Use the "Skip" button to forfeit the question and move to the next one.</li>
+                        <li><b>Settings:</b> Use the Settings menu to toggle between Light, Dark, and Neon themes, adjust the game length, and turn sound on or off.</li>
+                    </ul>
+
+                    <h3>About the Developer</h3>
+                    <p>You can connect with the Developer <a href="https://x.com/Ben_Soup" target="_blank" style="color: var(--primary-color);">Ben Campbell</a> on X @Ben_Soup</p>
+                </div>
+                <button class="btn" id="howToPlayBackBtn">Back</button>
+            </div>
+        </div>
+        
+        <div id="categoryScreen" class="screen">
+            <div class="screen-content">
+                <div class="logo logo-small">Select a Category</div>
+                <div class="category-grid"></div>
+                <div class="scroll-indicator">Scroll for more <i class="ph ph-caret-down"></i></div>
+                <div class="bottom-bar">
+                    <button class="btn" id="playBtn">PLAY</button>
+                    <button class="btn secondary" id="categoryBackToHomeBtn">BACK</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <div class="header-row-1">
+                    <div class="stat-item">
+                        <span class="stat-label">Question</span>
+                        <span class="stat-value" id="gameProgressDisplay">1/5</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Category</span>
+                        <span class="stat-value" id="categoryDisplay">Sci-Fi</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Strikes</span>
+                        <span class="stat-value" id="strikesDisplay">❌❌❌</span>
+                    </div>
+                    <div class="finish-btn">
+                        <button class="btn btn-small" id="finishGameBtn">Quit</button>
+                    </div>
+                </div>
+                <div class="header-row-2">
+                    <div class="stat-item">
+                        <span class="stat-label">Score</span>
+                        <span class="stat-value" id="gameScoreDisplay">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Hints</span>
+                        <span class="stat-value" id="hintsDisplay">3/3</span>
+                    </div>
+                </div>
+            </div>
+            <div id="game-content-area">
+                <div class="screen-box">
+                    <div id="clueText"></div>
+                    <div class="hint-subtitle" id="hintSubtitle"></div>
+                </div>
+                <div class="action-btn-row">
+                    <button class="btn" id="hintBtn">Hint</button>
+                    <button class="btn" id="askHelpBtn" style="display: none;">Ask for Help (3)</button>
+                    <button class="btn" id="speakBtn"><span>Speak</span></button>
+                    <button class="btn" id="skipBtn">Skip</button>
+                </div>
+                <div class="word-display"></div>
+            </div>
+            <div id="keyboard-area">
+                <div id="keyboard" class="keyboard"></div>
+                <div id="continue-overlay">
+                    <button class="btn" id="continueBtn">Continue</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameOverScreen" class="screen">
+             <div class="screen-content">
+                <div class="receipt-container">
+                    <div class="receipt-header" id="gameOverTitle">Your Final Cut</div>
+                    <ul class="receipt-list" id="scoreBreakdown"></ul>
+                    <div class="receipt-list receipt-total">
+                        <span>TOTAL</span>
+                        <span id="finalScore"></span>
+                    </div>
+                </div>
+                <div class="end-buttons">
+                    <button class="btn" id="playAgainBtn">Play Again</button>
+                    <button class="btn secondary" id="chooseNewCategoryBtn">New Category</button>
+                    <button class="btn secondary" id="viewCreditsBtn">View Credits</button>
+                    <button class="btn secondary" id="gameOverBackToHomeBtn">Main Menu</button>
+                    <button class="btn" id="shareScoreBtn" style="display: none;">Share Score</button>
+                </div>
+             </div>
+        </div>
+
+        <div id="creditsScreen" class="screen">
+            <div class="screen-content">
+                <div class="logo logo-small">CREDITS</div>
+                <div class="credits-roll">
+                    <div class="credits-content" id="creditsContent"></div>
+                </div>
+                <div class="end-buttons">
+                    <button class="btn secondary" id="creditsBackBtn">Go Back</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="confirmModal" class="confirm-modal">
+            <div class="confirm-box">
+                <h3>Are you sure you want to quit?</h3>
+                <div class="btn-row">
+                    <button class="btn" id="confirmQuitBtn">YES, QUIT</button>
+                    <button class="btn secondary" id="cancelQuitBtn">CANCEL</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="voiceModal" class="voice-modal">
+            <div class="voice-modal-content">
+                <h3>You said:</h3>
+                <div class="voice-transcript" id="voiceTranscript">...</div>
+                <p style="color: var(--text-color); opacity: 0.8; margin-top: 10px;">Is this your answer?</p>
+                <div class="voice-modal-buttons">
+                    <button class="btn" id="voiceConfirmBtn">Submit</button>
+                    <button class="btn secondary" id="voiceCancelBtn">Try Again</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="helpRequestModal" class="help-request-modal">
+            <div class="help-request-content">
+                <h3>🤝 Help Requested! 🤝</h3>
+                <p id="helpRequestMessage">Player 1 needs your help!</p>
+                <p style="font-size: 0.95rem; opacity: 0.8;">If you help and solve correctly:<br>You: +25 points • Them: +75 points</p>
+                <div class="help-request-buttons">
+                    <button class="btn" id="helpAcceptBtn">I Can Help!</button>
+                    <button class="btn secondary" id="helpDeclineBtn">Can't Help</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="playAgainConfirmModal" class="help-request-modal">
+            <div class="help-request-content">
+                <h3>Play Again?</h3>
+                <p style="font-size: 1.1rem; margin-bottom: 20px;">Do you want to play again with the same players?</p>
+                <div class="help-request-buttons">
+                    <button class="btn" id="playAgainSamePlayersBtn">Yes, Same Players</button>
+                    <button class="btn secondary" id="playAgainNewPlayersBtn">New Players</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="clues.js"></script>
+    <script src="script.js"></script>
+    <script>
+window.cluesJSON = [{"title":"Frozen","clue":"Woman weaponizes weather during an emotional spiral.","hint":"Disney musical from 2013","category":"Family","emoji":"🎈"},{"title":"Toy Story","clue":"Plastic cowboy gets jealous of a shiny spaceman.","category":"Family","emoji":"🎈","hint":"Pixar's first feature film"},{"title":"The Lion King","clue":"Uncle throws nephew's dad off a cliff to steal the family business.","category":"Family","emoji":"🎈","hint":"Long live the king - Mufasa's fall"},{"title":"Moana","clue":"Teen ignores curfew, steals a boat, returns a heart.","category":"Family","emoji":"🎈","hint":"Polynesian princess and demigod duo"},{"title":"Shrek","clue":"Introverted swamp guy is bullied into a rescue mission.","category":"Family","emoji":"🎈","hint":"Donkey won't stop talking"},{"title":"The Incredibles","clue":"Dad's midlife crisis leads to mass property damage.","category":"Family","emoji":"🎈","hint":"No capes! Frozone and Elastigirl"},{"title":"Up","clue":"Elderly widower airlifts his house and kidnaps a Boy Scout.","category":"Family","emoji":"🎈","hint":"Carl and Ellie's marriage in opening scene"},{"title":"Inside Out","clue":"Girl's emotions unionize and stage a hostile takeover.","category":"Family","emoji":"🎈","hint":"Bing Bong's sacrifice for Riley"},{"title":"WALL-E","clue":"Trash robot soft-launches humanity's comeback.","category":"Family","emoji":"🎈","hint":"Last robot on Earth compacts garbage"},{"title":"Coco","clue":"Boy trespasses in the afterlife to jam with ancestors.","category":"Family","emoji":"🎈","hint":"Remember Me to Mama Coco"},{"title":"Zootopia","clue":"Rabbit cop uncovers conspiracy with a fox consultant.","category":"Family","emoji":"🎈","hint":"Anyone can be anything in this city"},{"title":"Big Hero 6","clue":"Teen builds illegal nurse robot, accidentally saves a city.","category":"Family","emoji":"🎈","hint":"Baymax the inflatable healthcare companion"},{"title":"Monsters, Inc.","clue":"Energy company pivots from screams to giggles.","category":"Family","emoji":"🎈","hint":"Sully and Mike work the scare floor"},{"title":"Ratatouille","clue":"Rat becomes head chef by puppeteering a human.","category":"Family","emoji":"🎈","hint":"Anyone can cook"},{"title":"Cars","clue":"Hotshot gets court-ordered community service in a town with no exit.","category":"Family","emoji":"🎈","hint":"Ka-chow! Lightning McQueen"},{"title":"A Bug's Life","clue":"Ant fails at lying, starts a labor movement.","category":"Family","emoji":"🎈","hint":"Circus bugs versus grasshoppers"},{"title":"Brave","clue":"Teen curses her mom to avoid talking about feelings.","category":"Family","emoji":"🎈","hint":"Scottish princess with a bow"},{"title":"The Princess and the Frog","clue":"Waitress kisses frog, gets stuck in amphibian purgatory.","category":"Family","emoji":"🎈","hint":"New Orleans jazz and voodoo"},{"title":"Tangled","clue":"Kidnapped girl escapes with help from man with suspiciously good hair.","category":"Family","emoji":"🎈","hint":"Magical healing hair 70 feet long"},{"title":"How to Train Your Dragon","clue":"Teen domesticates apex predator, rewrites national policy.","category":"Family","emoji":"🎈","hint":"Toothless the Night Fury"},{"title":"Paddington","clue":"Immigrant bear commits polite crimes and improves Britain.","category":"Family","emoji":"🎈","hint":"Marmalade-loving bear from Peru"},{"title":"The LEGO Movie","clue":"Construction worker is mistaken for a prophesied glue fighter.","category":"Family","emoji":"🎈","hint":"Everything is awesome!"},{"title":"Despicable Me","clue":"Villain adopts kids and accidentally becomes dad of the year.","category":"Family","emoji":"🎈","hint":"Gru and his yellow minions"},{"title":"Home Alone","clue":"Child engineers OSHA violations instead of calling 911.","category":"Family","emoji":"🎈","hint":"Kevin McCallister's paint can traps"},{"title":"Star Wars","clue":"Farm boy discovers dad has asthma and empire-building hobbies.","category":"Sci-Fi","emoji":"🧠","hint":"Luke, I am your father"},{"title":"The Matrix","clue":"IT guy takes a pill and downloads kung fu.","hint":"Released in 1999 starring Keanu Reeves","category":"Sci-Fi","emoji":"🧠"},{"title":"Jurassic Park","clue":"Science fair project escapes and eats the guests.","category":"Sci-Fi","emoji":"🧠","hint":"Dinosaurs from DNA in amber"},{"title":"Inception","clue":"Consultant plants ideas in people's dreams for a fee.","hint":"Leonardo DiCaprio and spinning top","category":"Sci-Fi","emoji":"🧠"},{"title":"Back to the Future","clue":"Teen nearly erases himself while fixing his parents' meet-cute.","category":"Sci-Fi","emoji":"🧠","hint":"DeLorean needs to hit 88 mph"},{"title":"Alien","clue":"Company ignores OSHA; crew gets a chest-bursting audit.","category":"Sci-Fi","emoji":"🧠","hint":"In space, no one can hear you scream"},{"title":"E.T.","clue":"Alien hides in closet and invents bike flight.","category":"Sci-Fi","emoji":"🧠","hint":"Phone home with glowing finger"},{"title":"Avatar","clue":"Marine logs into a better body and switches teams.","category":"Sci-Fi","emoji":"🧠","hint":"Blue Na'vi and Pandora's floating mountains"},{"title":"Blade Runner","clue":"Detective harasses robots for wanting basic rights.","category":"Sci-Fi","emoji":"🧠","hint":"Replicants and the Voight-Kampff test"},{"title":"The Fifth Element","clue":"Taxi driver saves universe with perfect woman and rocks.","category":"Sci-Fi","emoji":"🧠","hint":"Leeloo Dallas multipass"},{"title":"Terminator","clue":"Robot assassin develops surprising parenting instincts.","category":"Sci-Fi","emoji":"🧠","hint":"I'll be back - Austrian accent"},{"title":"2001: A Space Odyssey","clue":"Computer locks coworkers out for performance reasons.","category":"Sci-Fi","emoji":"🧠","hint":"HAL 9000 can't let you do that"},{"title":"Arrival","clue":"Linguist learns alien and time becomes a circle.","category":"Sci-Fi","emoji":"🧠","hint":"Heptapod language is circular"},{"title":"Interstellar","clue":"Dad leaves for milk, returns as his daughter's classmate.","category":"Sci-Fi","emoji":"🧠","hint":"Bookshelf gravity and black hole time dilation"},{"title":"Gravity","clue":"Space walk turns into 'extreme fall'.","category":"Sci-Fi","emoji":"🧠","hint":"Sandra Bullock alone in orbit"},{"title":"The Martian","clue":"Botanist turns Mars into a potato farm.","category":"Sci-Fi","emoji":"🧠","hint":"Matt Damon sciences the crap out of this"},{"title":"District 9","clue":"Aliens get stuck in a refugee camp with bad neighbors.","category":"Sci-Fi","emoji":"🧠","hint":"Prawns in Johannesburg slums"},{"title":"Ready Player One","clue":"Gamers fight for corporate inheritance in VR.","category":"Sci-Fi","emoji":"🧠","hint":"OASIS virtual world and the egg hunt"},{"title":"Minority Report","clue":"Cops arrest people for crimes they haven't scheduled yet.","category":"Sci-Fi","emoji":"🧠","hint":"Tom Cruise and the PreCogs"},{"title":"Edge of Tomorrow","clue":"Soldier keeps dying until he gets good at it.","category":"Sci-Fi","emoji":"🧠","hint":"Tom Cruise respawns at military base"},{"title":"A Quiet Place","clue":"Family plays eternal silent game night.","category":"Sci-Fi","emoji":"🧠","hint":"Sound attracts blind alien monsters"},{"title":"Ex Machina","clue":"AI passes Turing test, fails boyfriend test.","category":"Sci-Fi","emoji":"🧠","hint":"Ava the android manipulates her creator"},{"title":"Her","clue":"Man dates an operating system, calls it growth.","category":"Sci-Fi","emoji":"🧠","hint":"Joaquin Phoenix falls for Samantha OS"},{"title":"Dune","clue":"Desert teen bonds with worms and destiny.","category":"Sci-Fi","emoji":"🧠","hint":"Spice must flow on Arrakis"},{"title":"The Truman Show","clue":"Man discovers his whole life is a TV set.","category":"Sci-Fi","emoji":"🧠","hint":"Good morning, and in case I don't see you"},{"title":"Harry Potter","clue":"Orphan learns he's famous at a school that violates every safety code.","category":"Fantasy","emoji":"💫","hint":"You're a wizard, Harry - first book"},{"title":"Harry Potter","clue":"Teacher hides on the back of a head like the worst roommate.","category":"Fantasy","emoji":"💫","hint":"You're a wizard, Harry - first book"},{"title":"Harry Potter","clue":"Teen wizard wins a sport where death is part of the game.","category":"Fantasy","emoji":"💫","hint":"You're a wizard, Harry - first book"},{"title":"Harry Potter","clue":"Illegal study group defeats a government-appointed tyrant.","category":"Fantasy","emoji":"💫","hint":"You're a wizard, Harry - first book"},{"title":"Harry Potter","clue":"Magic solves everything except trauma.","category":"Fantasy","emoji":"💫","hint":"You're a wizard, Harry - first book"},{"title":"Fantastic Beasts","clue":"Magical zookeeper keeps losing pets like it's a bit.","category":"Fantasy","emoji":"💫","hint":"Newt Scamander's briefcase zoo"},{"title":"Fantastic Beasts","clue":"Wizard cops debate ethics while hair gel does the heavy lifting.","category":"Fantasy","emoji":"💫","hint":"Newt Scamander's briefcase zoo"},{"title":"Lord of the Rings","clue":"Hiking club returns cursed jewelry to a volcano.","category":"Fantasy","emoji":"💫","hint":"One Ring to rule them all"},{"title":"Lord of the Rings","clue":"Elf and dwarf invent the original odd-couple road trip.","category":"Fantasy","emoji":"💫","hint":"One Ring to rule them all"},{"title":"Lord of the Rings","clue":"Eagles could've done this trilogy in 45 minutes.","category":"Fantasy","emoji":"💫","hint":"One Ring to rule them all"},{"title":"The Hobbit","clue":"Homebody gets peer-pressured into robbing a dragon.","category":"Fantasy","emoji":"💫","hint":"Bilbo Baggins and Smaug's treasure"},{"title":"The Hobbit","clue":"Dwarves form a band; the tour ends with a dragon inhale.","category":"Fantasy","emoji":"💫","hint":"Bilbo Baggins and Smaug's treasure"},{"title":"The Chronicles of Narnia","clue":"Kids crawl through a closet and join lion politics.","category":"Fantasy","emoji":"💫","hint":"Wardrobe portal to Aslan's world"},{"title":"The Chronicles of Narnia","clue":"Witch hoards Turkish Delight like it's crypto.","category":"Fantasy","emoji":"💫","hint":"Wardrobe portal to Aslan's world"},{"title":"Wicked","clue":"Green girl gets canceled and takes up gravity.","category":"Fantasy","emoji":"💫","hint":"Defying gravity on a broomstick"},{"title":"Wicked","clue":"Roommates argue about shoes, boys, and overthrowing empires.","category":"Fantasy","emoji":"💫","hint":"Defying gravity on a broomstick"},{"title":"The Princess Bride","clue":"Farm boy cosplays pirate to stop a wedding.","category":"Fantasy","emoji":"💫","hint":"As you wish, Wesley becomes Dread Pirate Roberts"},{"title":"Pan's Labyrinth","clue":"Child escapes fascism with questionable goat mentorship.","category":"Fantasy","emoji":"💫","hint":"Faun gives tasks to Ofelia"},{"title":"The Golden Compass","clue":"Girl and polar bear expose institutional soul theft.","category":"Fantasy","emoji":"💫","hint":"Lyra's alethiometer and daemons"},{"title":"Pirates of the Caribbean","clue":"Eccentric pirate ruins the Navy's calendar.","category":"Fantasy","emoji":"💫","hint":"Captain Jack Sparrow sways around"},{"title":"Pirates of the Caribbean","clue":"Cursed crew learns sunscreen the hard way.","category":"Fantasy","emoji":"💫","hint":"Captain Jack Sparrow sways around"},{"title":"Mortal Kombat","clue":"Tournament with more fatalities than HR paperwork.","category":"Fantasy","emoji":"💫","hint":"Finish him! Lightning god and ice ninja"},{"title":"Power Rangers","clue":"Color-coded teens pilot dinosaur robots for friendship.","category":"Fantasy","emoji":"💫","hint":"It's morphin time! Zords unite"},{"title":"Labyrinth","clue":"Girl regrets wish after meeting glittery goblin rockstar.","category":"Fantasy","emoji":"💫","hint":"David Bowie as Jareth the Goblin King"},{"title":"Beetlejuice","clue":"Dead couple hires chaos gremlin to evict the living.","category":"Fantasy","emoji":"💫","hint":"Say his name three times"},{"title":"Edward Scissorhands","clue":"Walking cutlery struggles with suburban boundaries.","category":"Fantasy","emoji":"💫","hint":"Johnny Depp with blade hands and ice sculptures"},{"title":"The Wizard of Oz","clue":"Girl commits double homicide via footwear theft.","category":"Fantasy","emoji":"💫","hint":"Ruby slippers and yellow brick road"},{"title":"Alice in Wonderland","clue":"Girl experiments with snacks and grows personality changes.","category":"Fantasy","emoji":"💫","hint":"Drink me, eat me, down the rabbit hole"},{"title":"The Shape of Water","clue":"Woman falls for fish; government disapproves.","category":"Fantasy","emoji":"💫","hint":"Mute janitor loves amphibious creature"},{"title":"The Mummy","clue":"Librarian and himbo unleash a sandstorm boyfriend.","category":"Fantasy","emoji":"💫","hint":"Brendan Fraser versus Imhotep"},{"title":"Percy Jackson","clue":"ADHD teen learns he's half-god, half-homing beacon.","category":"Fantasy","emoji":"💫","hint":"Son of Poseidon at Camp Half-Blood"},{"title":"Dungeons & Dragons","clue":"Party of misfits steals back the MacGuffin, rolls a natural 20 on vibes.","category":"Fantasy","emoji":"💫","hint":"Bard, paladin, and thieves save the realm"},{"title":"The NeverEnding Story","clue":"Book tries to drown a horse and our childhood.","category":"Fantasy","emoji":"💫","hint":"Falkor the luck dragon and Artax in the swamp"},{"title":"Willow","clue":"Small-town sorcerer babysits destiny child.","category":"Fantasy","emoji":"💫","hint":"Warwick Davis protects baby Elora Danan"},{"title":"The Dark Crystal","clue":"Puppets process trauma with crystals and prophecy.","category":"Fantasy","emoji":"💫","hint":"Gelflings must heal the dark crystal"},{"title":"Iron Man","clue":"Billionaire builds a pacemaker and accidentally becomes a war machine.","category":"Superhero","emoji":"🦸","hint":"Tony Stark in a cave with a box of scraps"},{"title":"Captain America","clue":"Skinny guy takes steroids and punches fascists.","category":"Superhero","emoji":"🦸","hint":"Super soldier serum and a shield"},{"title":"Thor","clue":"Arrogant frat god gets banished to New Mexico.","category":"Superhero","emoji":"🦸","hint":"Hammer-wielding Asgardian stripped of power"},{"title":"The Avengers","clue":"Friends argue until aliens invade Manhattan.","category":"Superhero","emoji":"🦸","hint":"Earth's mightiest heroes assemble"},{"title":"Black Panther","clue":"King fights cousin over national security policy.","category":"Superhero","emoji":"🦸","hint":"Wakanda forever and vibranium technology"},{"title":"Spider-Man","clue":"Teen uses spider powers mostly to impress classmates.","category":"Superhero","emoji":"🦸","hint":"With great power comes great responsibility"},{"title":"Spider-Verse","clue":"Brooklyn teen meets cooler versions of himself.","category":"Superhero","emoji":"🦸","hint":"Miles Morales and the multiverse"},{"title":"Doctor Strange","clue":"Arrogant surgeon discovers magic and abuses time loops.","category":"Superhero","emoji":"🦸","hint":"Mystical arts and the Eye of Agamotto"},{"title":"Ant-Man","clue":"Thief shrinks and still can't avoid family drama.","category":"Superhero","emoji":"🦸","hint":"Scott Lang goes subatomic"},{"title":"Captain Marvel","clue":"Pilot realizes she's an alien WMD with amnesia.","category":"Superhero","emoji":"🦸","hint":"Carol Danvers and the Kree Empire"},{"title":"Guardians of the Galaxy","clue":"Space raccoon and tree outshine the humans.","category":"Superhero","emoji":"🦸","hint":"Groot and Rocket with the Awesome Mix"},{"title":"Avengers: Infinity War","clue":"Purple guy collects jewelry and halves the census.","category":"Superhero","emoji":"🦸","hint":"Thanos snaps with the Infinity Gauntlet"},{"title":"Avengers: Endgame","clue":"Therapy session disguised as a time-heist.","category":"Superhero","emoji":"🦸","hint":"Whatever it takes to undo the snap"},{"title":"Superman","clue":"Alien refugee hides behind glasses and journalism.","category":"Superhero","emoji":"🦸","hint":"Man of Steel from planet Krypton"},{"title":"Batman","clue":"Emo billionaire punches crime instead of funding solutions.","category":"Superhero","emoji":"🦸","hint":"Dark Knight patrols Gotham"},{"title":"The Dark Knight","clue":"Billionaire and clown debate ethics through explosions.","category":"Superhero","emoji":"🦸","hint":"Heath Ledger's Joker chaos"},{"title":"Wonder Woman","clue":"Amazon leaves paradise to punch war in the face.","category":"Superhero","emoji":"🦸","hint":"Diana Prince with lasso of truth"},{"title":"Aquaman","clue":"Prince unites ocean and land by talking to fish.","category":"Superhero","emoji":"🦸","hint":"Jason Momoa rules Atlantis"},{"title":"Shazam","clue":"Foster kid says magic word, becomes buff adult.","category":"Superhero","emoji":"🦸","hint":"Billy Batson with lightning powers"},{"title":"The Flash","clue":"Fastest man alive breaks time like a bad habit.","category":"Superhero","emoji":"🦸","hint":"Barry Allen creates Flashpoint"},{"title":"Justice League","clue":"Office crossover to punch a gray CGI villain.","category":"Superhero","emoji":"🦸","hint":"Superman, Batman, Wonder Woman unite"},{"title":"Joker","clue":"Open mic night ends in cultural reset and chaos.","category":"Superhero","emoji":"🦸","hint":"Joaquin Phoenix on Murray's show"},{"title":"Deadpool","clue":"Cancer patient gets ugly but funny.","category":"Superhero","emoji":"🦸","hint":"Merc with a mouth breaks the fourth wall"},{"title":"Logan","clue":"Grumpy Canadian with knives adopts clone daughter.","category":"Superhero","emoji":"🦸","hint":"Wolverine's final ride with X-23"},{"title":"X-Men","clue":"Gifted teens attend dangerous private school.","category":"Superhero","emoji":"🦸","hint":"Professor X's school for mutants"},{"title":"Watchmen","clue":"Retired heroes investigate a doomsday conspiracy.","category":"Superhero","emoji":"🦸","hint":"Who watches the Watchmen?"},{"title":"V for Vendetta","clue":"Masked anarchist blows up Parliament with panache.","category":"Superhero","emoji":"🦸","hint":"Guy Fawkes mask and Remember Remember"},{"title":"The Incredibles","clue":"Super family does suburban witness protection.","category":"Superhero","emoji":"🦸","hint":"No capes! Frozone and Elastigirl"},{"title":"TMNT","clue":"Radioactive turtles choose ninjutsu over soup.","category":"Superhero","emoji":"🦸","hint":"Teenage Mutant Ninja Turtles eat pizza"},{"title":"Kick-Ass","clue":"Teen LARPs vigilante and inspires real problems.","category":"Superhero","emoji":"🦸","hint":"Ordinary kid becomes costumed hero"},{"title":"Up","clue":"Animated montage emotionally wrecks audiences in 3 minutes.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Carl and Ellie's marriage in opening scene"},{"title":"Inside Out","clue":"Imaginary friend makes you cry on purpose.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Bing Bong's sacrifice for Riley"},{"title":"Coco","clue":"Kid sings to grandma and you dissolve.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Remember Me to Mama Coco"},{"title":"Toy Story 3","clue":"Toys hold hands facing fiery death together.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Incinerator scene before the claw"},{"title":"Bridge to Terabithia","clue":"Childhood wonderland becomes grief counseling.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Leslie's tragic rope swing accident"},{"title":"Titanic","clue":"Ship sinks; relationship sinks faster.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"I'll never let go Jack, then lets go"},{"title":"The Notebook","clue":"Elderly man rereads love to a stranger who's his wife.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Allie has dementia, Noah reads their story"},{"title":"Marley & Me","clue":"Dog is chaotic good, then goodbye forever.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Lab's final vet visit destroys everyone"},{"title":"The Fault in Our Stars","clue":"Teens fall in love between chemo sessions.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Hazel and Augustus, okay? Okay."},{"title":"The Green Mile","clue":"Magic inmate heals people, still dies on schedule.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"John Coffey like the drink but not spelled same"},{"title":"Grave of the Fireflies","clue":"Two siblings vs war and apathy.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Japanese wartime starvation tragedy"},{"title":"A Walk to Remember","clue":"Teen romance vs terminal plot twist.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Mandy Moore has leukemia secret"},{"title":"P.S. I Love You","clue":"Widow gets letters from beyond to keep going.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Gerard Butler's posthumous love letters"},{"title":"Me Before You","clue":"Caregiver can't fix a choice that breaks her.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Will chooses assisted death anyway"},{"title":"Hachi: A Dog's Tale","clue":"Dog invents depression at a train station.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Akita waits for dead owner daily"},{"title":"Old Yeller","clue":"Frontier boy faces the worst chore imaginable.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Beloved dog contracts rabies"},{"title":"Bambi","clue":"Hunter creates a generation of empathy.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Man shot mother in the meadow"},{"title":"Manchester by the Sea","clue":"Man moves home and loses the will to feel.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Casey Affleck's children died in fire"},{"title":"Requiem for a Dream","clue":"Addiction speedruns four lives to zero.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Refrigerator hallucination and lost arm"},{"title":"Atonement","clue":"One lie ruins a love story across decades.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Briony's false accusation destroys Robbie"},{"title":"The Lion King","clue":"Kid watches dad die in a crowd scene.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Long live the king - Mufasa's fall"},{"title":"The Time Traveler's Wife","clue":"Marriage with surprise disappearances, constant grief.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Henry time travels involuntarily"},{"title":"The Pursuit of Happyness","clue":"Bathroom-stall rock bottom to breakthrough.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Will Smith homeless with son"},{"title":"Million Dollar Baby","clue":"Boxer pays a brutal price for grit.","category":"Emotional Damage","emoji":"❤️‍🔥","hint":"Maggie paralyzed, mercy ending"},{"title":"Squid Game","clue":"Adults play Red Light, Green Light with extra steps and corpses.","category":"Streaming Hits","emoji":"📺","hint":"Korean survival game show death match"},{"title":"Bird Box","clue":"Extreme peekaboo with apocalyptic stakes.","category":"Streaming Hits","emoji":"📺","hint":"Sandra Bullock blindfolded the whole time"},{"title":"Red Notice","clue":"Three celebrities steal art and Netflix subscriptions.","category":"Streaming Hits","emoji":"📺","hint":"The Rock, Gal Gadot, Ryan Reynolds heist"},{"title":"Don't Look Up","clue":"Comet is coming; no one cares. Very 2020s.","category":"Streaming Hits","emoji":"📺","hint":"Leonardo DiCaprio and Jennifer Lawrence warn about asteroid"},{"title":"Glass Onion","clue":"Detective solves crime on a tech bro's island.","category":"Streaming Hits","emoji":"📺","hint":"Benoit Blanc sequel on Greek island"},{"title":"The Gray Man","clue":"Gosling and Evans punch each other globally.","category":"Streaming Hits","emoji":"📺","hint":"CIA assassins fight through European cities"},{"title":"Enola Holmes","clue":"Sherlock's sister solves crimes with TikTok energy.","category":"Streaming Hits","emoji":"📺","hint":"Millie Bobby Brown breaks fourth wall"},{"title":"Extraction","clue":"Babysitting job, but with grenades.","category":"Streaming Hits","emoji":"📺","hint":"Chris Hemsworth rescues kid in Bangladesh"},{"title":"Hustle","clue":"Scout coaches a longshot into a highlight reel.","category":"Streaming Hits","emoji":"📺","hint":"Adam Sandler discovers Spanish basketball star"},{"title":"Klaus","clue":"Postal worker rebrands generosity as logistics.","category":"Streaming Hits","emoji":"📺","hint":"Animated origin of Santa Claus"},{"title":"The Mitchells vs. the Machines","clue":"Family road trip interrupts robot apocalypse.","category":"Streaming Hits","emoji":"📺","hint":"Dysfunctional family versus smartphone uprising"},{"title":"Marriage Story","clue":"Co-parents speedrun heartbreak and lawyers.","category":"Streaming Hits","emoji":"📺","hint":"Scarlett Johansson and Adam Driver divorce"},{"title":"Roma","clue":"Housekeeper holds a family together in silence.","category":"Streaming Hits","emoji":"📺","hint":"Black and white 1970s Mexico City"},{"title":"Always Be My Maybe","clue":"Childhood crush speedruns adult second chances.","category":"Streaming Hits","emoji":"📺","hint":"Ali Wong and Randall Park reconnect"},{"title":"The Old Guard","clue":"Immortal mercenaries struggle with HR and history.","category":"Streaming Hits","emoji":"📺","hint":"Charlize Theron leads ancient warrior team"},{"title":"Tick Tick Boom","clue":"Playwright races his own clock and rent.","category":"Streaming Hits","emoji":"📺","hint":"Andrew Garfield as Jonathan Larson"},{"title":"Hamilton","clue":"Founders sing, dance, and subtweet in verse.","category":"Streaming Hits","emoji":"📺","hint":"Lin-Manuel Miranda's hip-hop history"},{"title":"Soul","clue":"Jazz musician bargains with the afterlife for another set.","category":"Streaming Hits","emoji":"📺","hint":"Pixar pianist falls down manhole"},{"title":"Turning Red","clue":"Teen hits puberty and turns into a giant red panda.","category":"Streaming Hits","emoji":"📺","hint":"Pixar Toronto girl transforms with emotions"},{"title":"Luca","clue":"Sea kids pass for human and discover gelato.","category":"Streaming Hits","emoji":"📺","hint":"Pixar sea monsters summer in Italy"},{"title":"Encanto","clue":"Family therapy disguised as a musical.","category":"Streaming Hits","emoji":"📺","hint":"We don't talk about Bruno in Colombia"},{"title":"The Boys","clue":"Superheroes act like influencers; civilians regret it.","category":"Streaming Hits","emoji":"📺","hint":"Homelander and corrupt Vought corporation"},{"title":"Gen V","clue":"College orientation but with superpowers and lawsuits.","category":"Streaming Hits","emoji":"📺","hint":"Godolkin University spin-off of The Boys"},{"title":"Palm Springs","clue":"Groundhog Day, but with wedding wristbands.","category":"Streaming Hits","emoji":"📺","hint":"Andy Samberg time loop at desert wedding"},{"title":"Prey","clue":"Predator meets the one opponent with actual skills.","category":"Streaming Hits","emoji":"📺","hint":"Comanche warrior versus alien hunter 1700s"},{"title":"CODA","clue":"Daughter's dream vs the family business of silence.","category":"Streaming Hits","emoji":"📺","hint":"Child of Deaf Adults wants to sing"}];
+
+/* ================================
+    Plot Twisted — SINGLE PLAYER JS
+    Modes: Standard, Daily
+    Continue overlay only after win/skip
+    Credits screen intact
+================================== */
+
+// --- BOOT ---
+document.addEventListener('DOMContentLoaded', () => {
+  const game = new PlotTwistedGame();
+  game.init();
+});
+
+// Safe no-op for Tone bootstrap if helper is missing
+function ensureTone(ctx) {
+  if (!window.Tone) return;
+}
+
+class PlotTwistedGame {
+  constructor() {
+    this.allClues = [];
+    this.categoryData = new Map();
+    this.dom = {};
+    this.state = {
+      currentScreen: 'start',
+      currentGameMode: 'standard', // 'standard' | 'daily' | 'passplay'
+      selectedCategory: null,
+      lastPlayedCategory: '',
+      gameQuestions: [],
+      currentQuestionIndex: 0, // points to NEXT question to fetch
+      playedQuestions: [],
+      totalScore: 0,
+      currentAnswer: '',
+      guessedLetters: [],
+      isRoundOver: false,
+      strikesLeft: 3,
+      consecutiveCorrect: 0,
+      hintsRemaining: 3,
+      hintsUsed: 0,
+      // Pass & Play state
+      passPlay: {
+        player1: { name: '', score: 0, helpsRemaining: 3, category: null, questionsDone: 0 },
+        player2: { name: '', score: 0, helpsRemaining: 3, category: null, questionsDone: 0 },
+        currentPlayer: 1,
+        helpMode: false, // true when helper is solving
+        helpingPlayer: null // 1 or 2
+      }
+    };
+    this.settings = {
+      darkMode: false,
+      theme: 'default', // 'default', 'neon', 'ocean', 'sunset'
+      sound: false,
+      voiceInput: false,
+      numRounds: 5,
+    };
+    this.keyLayout = ['QWERTYUIOP'.split(''), 'ASDFGHJKL'.split(''), 'ZXCVBNM'.split('')];
+    this.synths = {};
+    this.recognition = null;
+    this.isListening = false;
+    this._randomSeed = 0;
+  }
+
+  // ---------- INIT ----------
+  init() {
+    // cluesJSON must be loaded from clues.js before this file
+    this.allClues = Array.isArray(window.cluesJSON) ? window.cluesJSON : [];
+    this.cacheDomElements();
+    this.processCluesIntoCategories();
+    this.loadSettings();
+    this.applySettingsToUI();
+    this.bindEventListeners();
+    this.renderCategoryScreen();
+    this.checkDailyChallengeStatus();
+    this.showScreen('start');
+  }
+
+  getEl(id) {
+    const el = document.getElementById(id);
+    if (!el) console.warn(`Element #${id} not found`);
+    return el;
+  }
+
+  cacheDomElements() {
+    this.dom = {
+      screens: {
+        start: this.getEl('startScreen'),
+        moreModes: this.getEl('moreModesScreen'),
+        settings: this.getEl('settingsScreen'),
+        category: this.getEl('categoryScreen'),
+        game: this.getEl('gameScreen'),
+        gameOver: this.getEl('gameOverScreen'),
+        credits: this.getEl('creditsScreen'),
+        dailyChallenge: this.getEl('dailyChallengeScreen'),
+        howToPlay: this.getEl('howToPlayScreen'),
+        passPlaySetup: this.getEl('passPlaySetupScreen'),
+        handoff: this.getEl('handoffScreen'),
+      },
+      buttons: {
+        startGameBtn: this.getEl('startGameBtn'),
+        dailyChallengeBtn: this.getEl('dailyChallengeBtn'),
+        moreModesBtn: this.getEl('moreModesBtn'),
+        settingsBtn: this.getEl('settingsBtn'),
+        howToPlayBtn: this.getEl('howToPlayBtn'),
+
+        passPlayBtn: this.getEl('passPlayBtn'),
+        startPassPlayBtn: this.getEl('startPassPlayBtn'),
+        passPlaySetupBackBtn: this.getEl('passPlaySetupBackBtn'),
+        handoffContinueBtn: this.getEl('handoffContinueBtn'),
+
+        dailyChallengeBackBtn: this.getEl('dailyChallengeBackBtn'),
+        moreModesBackBtn: this.getEl('moreModesBackBtn'),
+        settingsBackBtn: this.getEl('settingsBackBtn'),
+        howToPlayBackBtn: this.getEl('howToPlayBackBtn'),
+
+        playBtn: this.getEl('playBtn'),
+        categoryBackToHomeBtn: this.getEl('categoryBackToHomeBtn'),
+
+        finishGameBtn: this.getEl('finishGameBtn'),
+        playAgainBtn: this.getEl('playAgainBtn'),
+        chooseNewCategoryBtn: this.getEl('chooseNewCategoryBtn'),
+        gameOverBackToHomeBtn: this.getEl('gameOverBackToHomeBtn'),
+        viewCreditsBtn: this.getEl('viewCreditsBtn'),
+
+        helpAcceptBtn: this.getEl('helpAcceptBtn'),
+        helpDeclineBtn: this.getEl('helpDeclineBtn'),
+        playAgainSamePlayersBtn: this.getEl('playAgainSamePlayersBtn'),
+        playAgainNewPlayersBtn: this.getEl('playAgainNewPlayersBtn'),
+
+        creditsBackBtn: this.getEl('creditsBackBtn'),
+
+        speakBtn: this.getEl('speakBtn'),
+        hintBtn: this.getEl('hintBtn'),
+        askHelpBtn: this.getEl('askHelpBtn'),
+        skipBtn: this.getEl('skipBtn'),
+        continueBtn: this.getEl('continueBtn'),
+
+        confirmQuitBtn: this.getEl('confirmQuitBtn'),
+        cancelQuitBtn: this.getEl('cancelQuitBtn'),
+
+        voiceConfirmBtn: this.getEl('voiceConfirmBtn'),
+        voiceCancelBtn: this.getEl('voiceCancelBtn'),
+
+        shareScoreBtn: this.getEl('shareScoreBtn'),
+      },
+      displays: {
+        gameProgressDisplay: this.getEl('gameProgressDisplay'),
+        gameScoreDisplay: this.getEl('gameScoreDisplay'),
+        strikesDisplay: this.getEl('strikesDisplay'),
+        clueText: this.getEl('clueText'),
+        hintSubtitle: this.getEl('hintSubtitle'),
+        categoryDisplay: this.getEl('categoryDisplay'),
+        hintsDisplay: this.getEl('hintsDisplay'),
+        wordDisplay: document.querySelector('.word-display'),
+        gameOverTitle: this.getEl('gameOverTitle'),
+        finalScore: this.getEl('finalScore'),
+        scoreBreakdown: this.getEl('scoreBreakdown'),
+        creditsContent: this.getEl('creditsContent'),
+      },
+      containers: {
+        categoryGrid: document.querySelector('.category-grid'),
+        keyboard: this.getEl('keyboard'),
+        continueOverlay: this.getEl('continue-overlay'),
+        confirmModal: this.getEl('confirmModal'),
+        voiceModal: this.getEl('voiceModal'),
+        voiceTranscript: this.getEl('voiceTranscript'),
+        helpRequestModal: this.getEl('helpRequestModal'),
+        playAgainConfirmModal: this.getEl('playAgainConfirmModal'),
+        screenBox: document.querySelector('.screen-box'),
+      },
+      passPlayInputs: {
+        player1Name: this.getEl('player1Name'),
+        player2Name: this.getEl('player2Name'),
+        handoffTitle: this.getEl('handoffTitle'),
+        handoffMessage: this.getEl('handoffMessage'),
+        helpRequestMessage: this.getEl('helpRequestMessage'),
+      },
+      settingsToggles: {
+        darkMode: this.getEl('darkModeToggle'),
+        sound: this.getEl('soundToggle'),
+        voiceInput: this.getEl('voiceToggle'),
+        gameLength: this.getEl('gameLengthSelector'),
+      },
+      themeSelector: document.querySelector('.theme-grid'),
+    };
+  }
+
+  processCluesIntoCategories() {
+    // Keep this list in sync with your data
+    const categories = ["Family", "Sci-Fi", "Superhero", "Fantasy", "Emotional Damage", "Streaming Hits"];
+    this.categoryData.clear();
+    categories.forEach(name => {
+      const first = this.allClues.find(c => c.category === name);
+      if (first) {
+        this.categoryData.set(name, {
+          name,
+          clues: this.allClues.filter(c => c.category === name),
+          emoji: first.emoji || '🎬',
+        });
+      }
+    });
+  }
+
+  // ---------- SETTINGS ----------
+  loadSettings() {
+    const saved = localStorage.getItem('plotTwistedSettings');
+    if (saved) Object.assign(this.settings, JSON.parse(saved));
+  }
+  saveSettings() {
+    localStorage.setItem('plotTwistedSettings', JSON.stringify(this.settings));
+  }
+  applySettingsToUI() {
+    document.body.classList.toggle('dark-mode', this.settings.darkMode);
+    
+    // Remove all theme classes
+    document.body.classList.remove('neon-theme', 'ocean-theme');
+    
+    // Apply current theme (if not default)
+    if (this.settings.theme !== 'default') {
+      document.body.classList.add(`${this.settings.theme}-theme`);
+    }
+
+    if (this.dom.settingsToggles.darkMode)
+      this.dom.settingsToggles.darkMode.classList.toggle('active', this.settings.darkMode);
+    if (this.dom.settingsToggles.sound)
+      this.dom.settingsToggles.sound.classList.toggle('active', this.settings.sound);
+    if (this.dom.settingsToggles.voiceInput)
+      this.dom.settingsToggles.voiceInput.classList.toggle('active', this.settings.voiceInput);
+
+    // Update theme button selection
+    if (this.dom.themeSelector) {
+      this.dom.themeSelector.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.theme === this.settings.theme);
+      });
+    }
+
+    if (this.settings.sound) ensureTone(this);
+
+    // Update Speak button visibility based on voice setting
+    if (this.dom.buttons.speakBtn) {
+      this.dom.buttons.speakBtn.style.display = this.settings.voiceInput ? 'block' : 'none';
+    }
+
+    if (this.dom.settingsToggles.gameLength) {
+      this.dom.settingsToggles.gameLength
+        .querySelectorAll('.length-btn')
+        .forEach(btn => btn.classList.toggle('selected', parseInt(btn.dataset.count) === this.settings.numRounds));
+    }
+  }
+
+  // ---------- EVENTS ----------
+  bindEventListeners() {
+    const map = [
+      { el: this.dom.buttons.startGameBtn, fn: () => this.showScreen('category') },
+      { el: this.dom.buttons.settingsBtn, fn: () => this.showScreen('settings') },
+      { el: this.dom.buttons.howToPlayBtn, fn: () => this.showScreen('howToPlay') },
+      { el: this.dom.buttons.dailyChallengeBtn, fn: () => this.startDailyChallenge() },
+      { el: this.dom.buttons.moreModesBtn, fn: () => this.showScreen('moreModes') }, // placeholder only
+
+      { el: this.dom.buttons.settingsBackBtn, fn: () => this.showScreen('start') },
+      { el: this.dom.buttons.howToPlayBackBtn, fn: () => this.showScreen('start') },
+      { el: this.dom.buttons.dailyChallengeBackBtn, fn: () => this.showScreen('start') },
+      { el: this.dom.buttons.moreModesBackBtn, fn: () => this.showScreen('start') },
+
+      { el: this.dom.buttons.categoryBackToHomeBtn, fn: () => { 
+        this.state.currentGameMode = 'standard'; // Reset game mode
+        this.showScreen('start'); 
+      } },
+
+      { el: this.dom.buttons.playBtn, fn: () => this.startGame() },
+      { el: this.dom.buttons.hintBtn, fn: () => this.showHint() },
+      { el: this.dom.buttons.skipBtn, fn: () => this.skipQuestion() },
+      { el: this.dom.buttons.continueBtn, fn: () => this.nextQuestion() },
+
+      { el: this.dom.buttons.finishGameBtn, fn: () => this.dom.containers.confirmModal.classList.add('active') },
+      { el: this.dom.buttons.confirmQuitBtn, fn: () => { 
+        this.dom.containers.confirmModal.classList.remove('active'); 
+        if (this.state.currentGameMode === 'passplay') {
+          this.endPassPlayGame(); // End for both players
+        } else {
+          this.endGame(true); 
+        }
+      } },
+      { el: this.dom.buttons.cancelQuitBtn, fn: () => this.dom.containers.confirmModal.classList.remove('active') },
+
+      { el: this.dom.buttons.playAgainBtn, fn: () => this.playAgain() },
+      { el: this.dom.buttons.chooseNewCategoryBtn, fn: () => this.showScreen('category') },
+      { el: this.dom.buttons.viewCreditsBtn, fn: () => this.showCredits() },
+      { el: this.dom.buttons.gameOverBackToHomeBtn, fn: () => { 
+        this.state.currentGameMode = 'standard'; // Reset game mode
+        this.showScreen('start'); 
+      } },
+
+      { el: this.dom.buttons.shareScoreBtn, fn: () => this.shareDailyScore() },
+      { el: this.dom.buttons.speakBtn, fn: () => this.toggleSpeechRecognition() },
+      { el: this.dom.buttons.voiceConfirmBtn, fn: () => this.confirmVoiceInput() },
+      { el: this.dom.buttons.voiceCancelBtn, fn: () => this.cancelVoiceInput() },
+      { el: this.dom.buttons.creditsBackBtn, fn: () => this.showScreen('gameOver') },
+      
+      // Pass & Play
+      { el: this.dom.buttons.passPlayBtn, fn: () => this.showScreen('passPlaySetup') },
+      { el: this.dom.buttons.startPassPlayBtn, fn: () => this.startPassPlay() },
+      { el: this.dom.buttons.passPlaySetupBackBtn, fn: () => this.showScreen('moreModes') },
+      { el: this.dom.buttons.handoffContinueBtn, fn: () => this.continueFromHandoff() },
+      { el: this.dom.buttons.askHelpBtn, fn: () => this.askForHelp() },
+      { el: this.dom.buttons.helpAcceptBtn, fn: () => this.acceptHelp() },
+      { el: this.dom.buttons.helpDeclineBtn, fn: () => this.declineHelp() },
+      { el: this.dom.buttons.playAgainSamePlayersBtn, fn: () => this.playAgainPassPlay(true) },
+      { el: this.dom.buttons.playAgainNewPlayersBtn, fn: () => this.playAgainPassPlay(false) },
+    ];
+    map.forEach(({ el, fn }) => { if (el) el.addEventListener('click', fn); });
+
+    if (this.dom.containers.categoryGrid) {
+      this.dom.containers.categoryGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.category-btn');
+        if (btn) this.selectCategory(btn.dataset.category);
+      });
+    }
+
+    if (this.dom.settingsToggles.darkMode) {
+      this.dom.settingsToggles.darkMode.addEventListener('click', () => {
+        this.settings.darkMode = !this.settings.darkMode;
+        this.saveSettings(); this.applySettingsToUI();
+      });
+    }
+    if (this.dom.themeSelector) {
+      this.dom.themeSelector.addEventListener('click', (e) => {
+        const btn = e.target.closest('.theme-btn');
+        if (btn) {
+          this.settings.theme = btn.dataset.theme;
+          this.saveSettings(); this.applySettingsToUI();
+        }
+      });
+    }
+    if (this.dom.settingsToggles.sound) {
+      this.dom.settingsToggles.sound.addEventListener('click', () => {
+        this.settings.sound = !this.settings.sound;
+        this.saveSettings(); this.applySettingsToUI();
+      });
+    }
+    if (this.dom.settingsToggles.voiceInput) {
+      this.dom.settingsToggles.voiceInput.addEventListener('click', () => {
+        this.settings.voiceInput = !this.settings.voiceInput;
+        this.saveSettings(); this.applySettingsToUI();
+      });
+    }
+    if (this.dom.settingsToggles.gameLength) {
+      this.dom.settingsToggles.gameLength.addEventListener('click', (e) => {
+        if (e.target.classList.contains('length-btn')) {
+          this.settings.numRounds = parseInt(e.target.dataset.count);
+          this.saveSettings(); this.applySettingsToUI();
+        }
+      });
+    }
+  }
+
+  // ---------- SCREENS ----------
+  showScreen(screenName) {
+    // Remove .active only from existing screens
+    const screens = Object.values(this.dom.screens).filter(Boolean);
+    screens.forEach(s => s.classList.remove('active'));
+
+    const target = this.dom.screens[screenName];
+    if (target) {
+      target.classList.add('active');
+      this.state.currentScreen = screenName;
+    } else {
+      console.warn(`[showScreen] Screen "${screenName}" not found`);
+    }
+
+    if (screenName === 'category') {
+      this.state.selectedCategory = null;
+      this.renderCategoryScreen();
+    }
+  }
+
+  renderCategoryScreen() {
+    const grid = this.dom.containers.categoryGrid;
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (this.dom.buttons.playBtn) this.dom.buttons.playBtn.disabled = true;
+
+    this.categoryData.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'category-btn';
+      btn.dataset.category = cat.name;
+      btn.innerHTML = `
+        <div class="poster-emoji">${cat.emoji}</div>
+        <div class="tape-label">${cat.name}</div>
+      `;
+      grid.appendChild(btn);
+    });
+  }
+
+  selectCategory(category) {
+    // Handle Pass & Play category selection
+    if (this.state.currentGameMode === 'passplay') {
+      const cp = this.state.passPlay.currentPlayer;
+      this.state.passPlay[`player${cp}`].category = category;
+      
+      // Set up 5 questions for this player's category
+      this.setupPassPlayQuestions(cp, category);
+      
+      // Show handoff before their first question
+      this.showHandoff(cp, 'question');
+      return;
+    }
+    
+    // Standard mode
+    this.state.selectedCategory = category;
+    this.dom.containers.categoryGrid.querySelectorAll('.category-btn').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.category === category);
+    });
+    if (this.dom.buttons.playBtn) this.dom.buttons.playBtn.disabled = false;
+    this.playSound('click');
+  }
+
+  // ---------- GAME FLOW ----------
+  startGame() {
+    if (!this.state.selectedCategory) return;
+
+    this.state.currentGameMode = 'standard';
+    this.resetGameState();
+
+    let availableClues = this.getAvailableClues(this.state.selectedCategory);
+
+    // No popups; silently reset if exhausted
+    if (availableClues.length < this.settings.numRounds) {
+      this.resetSeenClues(this.state.selectedCategory);
+      availableClues = this.getAvailableClues(this.state.selectedCategory);
+    }
+
+    // Build question set
+    this.state.gameQuestions = this.shuffleArray(availableClues).slice(0, this.settings.numRounds);
+
+    // Fallback to all clues if somehow still empty
+    if (this.state.gameQuestions.length === 0) {
+      const all = this.categoryData.get(this.state.selectedCategory)?.clues || [];
+      this.state.gameQuestions = this.shuffleArray(all).slice(0, this.settings.numRounds);
+      if (this.state.gameQuestions.length === 0) return;
+    }
+
+    this.state.lastPlayedCategory = this.state.selectedCategory;
+    this.state.currentQuestionIndex = 0;
+
+    this.showScreen('game');
+    this.nextQuestion();
+    this.playSound('start');
+  }
+
+  resetGameState() {
+    this.state.totalScore = 0;
+    this.state.playedQuestions = [];
+    this.state.strikesLeft = 3;
+    this.state.consecutiveCorrect = 0;
+    this.state.hintsRemaining = 3;
+    this.state.hintsUsed = 0;
+  }
+
+  nextQuestion() {
+    // Pass & Play: Use player's question queue
+    if (this.state.currentGameMode === 'passplay') {
+      const cp = this.state.passPlay.currentPlayer;
+      const player = this.state.passPlay[`player${cp}`];
+      
+      if (player.questionsDone >= 5) {
+        // Player finished their 5 questions
+        this.showHandoff(cp, 'complete');
+        return;
+      }
+      
+      const question = player.questions[player.questionsDone];
+      this.state.currentAnswer = question.title.toUpperCase();
+      this.state.guessedLetters = [];
+      this.state.isRoundOver = false;
+      
+      // Show clue
+      this.dom.displays.clueText.innerHTML = `<span class="clue-feedback">${question.clue}</span>`;
+      this.dom.containers.continueOverlay.classList.remove('visible');
+      
+      // Update header to show current player
+      this.dom.displays.categoryDisplay.textContent = player.name;
+      this.dom.displays.gameProgressDisplay.textContent = `${player.questionsDone + 1}/5`;
+      
+      // Show/update Ask Help button
+      if (this.dom.buttons.askHelpBtn) {
+        this.dom.buttons.askHelpBtn.style.display = 'inline-block';
+        this.updateAskHelpButton();
+      }
+      
+      this.updateWordDisplay();
+      this.renderKeyboard();
+      this.updateGameStatusDisplay(true);
+      return;
+    }
+    
+    // Standard/Daily mode
+    if (this.state.currentQuestionIndex >= this.state.gameQuestions.length) {
+      this.endGame();
+      return;
+    }
+
+    const question = this.state.gameQuestions[this.state.currentQuestionIndex];
+    this.state.currentAnswer = question.title.toUpperCase();
+    this.state.guessedLetters = [];
+    this.state.isRoundOver = false;
+
+    // Show clue
+    this.dom.displays.clueText.innerHTML = `<span class="clue-feedback">${question.clue}</span>`;
+    // Hide Continue overlay UNTIL win/skip
+    this.dom.containers.continueOverlay.classList.remove('visible');
+    
+    // Reset hint display
+    this.dom.displays.hintSubtitle.classList.remove('visible');
+    this.dom.displays.hintSubtitle.textContent = '';
+    if (this.dom.buttons.hintBtn) {
+      // Re-enable button if hints remain
+      this.dom.buttons.hintBtn.disabled = this.state.hintsRemaining === 0;
+      this.dom.buttons.hintBtn.textContent = 'Hint';
+    }
+    
+    // Hide Ask Help button for non-multiplayer
+    if (this.dom.buttons.askHelpBtn) {
+      this.dom.buttons.askHelpBtn.style.display = 'none';
+    }
+
+    this.updateWordDisplay();
+    this.renderKeyboard();
+    this.updateGameStatusDisplay(true);
+
+    // Move pointer so header shows "Question N / total"
+    this.state.currentQuestionIndex++;
+    this.updateGameStatusDisplay(true);
+  }
+
+  updateWordDisplay() {
+    const answer = this.state.currentAnswer;
+    const words = answer.split(' ');
+    
+    // Process each word separately, then join with extra spacing
+    const displayWords = words.map(word => {
+      return word.split('').map(char => {
+        if (!/^[A-Z0-9]$/.test(char)) return char;
+        return this.state.guessedLetters.includes(char) ? char : '_';
+      }).join(' '); // Space between letters
+    });
+    
+    // Join words with extra space to show word boundaries
+    const display = displayWords.join('   '); // Triple space between words
+    this.dom.displays.wordDisplay.textContent = display;
+  }
+
+  renderKeyboard() {
+    const keyboard = this.dom.containers.keyboard;
+    keyboard.innerHTML = '';
+    this.keyLayout.forEach(row => {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'keyboard-row';
+      row.forEach(k => {
+        const keyBtn = document.createElement('button');
+        keyBtn.className = 'key';
+        keyBtn.textContent = k;
+        keyBtn.dataset.key = k;
+        if (this.state.guessedLetters.includes(k)) keyBtn.classList.add('disabled');
+        keyBtn.addEventListener('click', () => this.handleKeyPress(k));
+        rowDiv.appendChild(keyBtn);
+      });
+      keyboard.appendChild(rowDiv);
+    });
+  }
+
+  disableKeyboard() {
+    this.dom.containers.keyboard.querySelectorAll('.key').forEach(k => k.classList.add('disabled'));
+  }
+
+  handleKeyPress(key) {
+    if (this.state.isRoundOver || this.state.guessedLetters.includes(key)) return;
+
+    this.state.guessedLetters.push(key);
+    this.renderKeyboard();
+
+    if (this.state.currentAnswer.includes(key)) {
+      this.playSound('correct');
+      this.updateWordDisplay();
+      this.checkForWin();
+    } else {
+      // Wrong letter = strike
+      this.playSound('incorrect');
+      this.state.strikesLeft--;
+      this.updateGameStatusDisplay();
+
+      this.dom.containers.screenBox.classList.add('animate-shake');
+      setTimeout(() => this.dom.containers.screenBox.classList.remove('animate-shake'), 500);
+
+      if (this.state.strikesLeft <= 0) {
+        this.revealAnswerAndEnd();
+      }
+    }
+  }
+
+  checkForWin() {
+    const currentDisplay = this.dom.displays.wordDisplay.textContent;
+    if (!currentDisplay.includes('_')) {
+      this.state.isRoundOver = true;
+      
+      // Pass & Play scoring
+      if (this.state.currentGameMode === 'passplay') {
+        const cp = this.state.passPlay.currentPlayer;
+        const player = this.state.passPlay[`player${cp}`];
+        
+        if (this.state.passPlay.helpMode) {
+          // Helper solved it - split points
+          const hp = this.state.passPlay.helpingPlayer;
+          this.state.passPlay[`player${hp}`].score += 25;
+          player.score += 75;
+          
+          const helperName = this.state.passPlay[`player${hp}`].name;
+          this.dom.displays.clueText.innerHTML = 
+            `<span class="clue-feedback correct">Correct! ${player.name} +75, ${helperName} +25</span>`;
+        } else {
+          // Solved alone
+          player.score += 100;
+          this.dom.displays.clueText.innerHTML = 
+            `<span class="clue-feedback correct">Correct! ${player.name} +100</span>`;
+        }
+        
+        player.questionsDone++;
+        this.state.passPlay.helpMode = false;
+        this.state.passPlay.helpingPlayer = null;
+        
+        // Show continue overlay
+        this.dom.containers.continueOverlay.classList.add('visible');
+        this.playSound('winRound');
+        return;
+      }
+      
+      // Standard/Daily mode scoring
+      const currentQuestion = this.state.gameQuestions[this.state.currentQuestionIndex - 1];
+      
+      // Apply scoring: half points if hint was used
+      let points = 100;
+      if (currentQuestion && currentQuestion.hintWasUsed) {
+        points = 50; // Half points for using hint
+      }
+      this.state.totalScore += points;
+      
+      this.state.playedQuestions.push({ 
+        ...currentQuestion, 
+        status: 'correct',
+        points: points,
+        usedHint: currentQuestion && currentQuestion.hintWasUsed
+      });
+      this.markClueAsSeen(this.state.selectedCategory, currentQuestion.title);
+
+      this.dom.displays.clueText.innerHTML = `<span class="clue-feedback correct">Correct! +${points}</span>`;
+      // NOW show Continue overlay
+      this.dom.containers.continueOverlay.classList.add('visible');
+      this.playSound('winRound');
+    }
+  }
+
+  showHint() {
+    console.log('showHint called');
+    if (this.state.isRoundOver) {
+      console.log('Round is over, returning');
+      return;
+    }
+    
+    // Check if hints remaining
+    if (this.state.hintsRemaining <= 0) {
+      console.log('No hints remaining');
+      // Don't show anything, button should already be disabled
+      return;
+    }
+    
+    const currentQuestion = this.state.gameQuestions[this.state.currentQuestionIndex - 1];
+    console.log('Current question:', currentQuestion);
+    
+    if (!currentQuestion || !currentQuestion.hint) {
+      console.log('No hint for this question');
+      // No hint available for this question - disable button
+      this.dom.buttons.hintBtn.disabled = true;
+      this.dom.buttons.hintBtn.textContent = 'No Hint';
+      return;
+    }
+    
+    // Use a hint
+    this.state.hintsRemaining--;
+    this.state.hintsUsed++;
+    
+    console.log('Showing hint:', currentQuestion.hint);
+    console.log('Hint element:', this.dom.displays.hintSubtitle);
+    
+    // Show the hint (stays visible)
+    this.dom.displays.hintSubtitle.textContent = currentQuestion.hint;
+    this.dom.displays.hintSubtitle.classList.add('visible');
+    
+    console.log('Hint element classes:', this.dom.displays.hintSubtitle.className);
+    console.log('Hint element text:', this.dom.displays.hintSubtitle.textContent);
+    
+    // Update button - disable for this question
+    this.dom.buttons.hintBtn.disabled = true;
+    this.dom.buttons.hintBtn.textContent = 'Hint Used';
+    
+    // Update header hints counter
+    this.updateGameStatusDisplay();
+    
+    // Mark that this question used a hint (for scoring)
+    if (!currentQuestion.hintWasUsed) {
+      currentQuestion.hintWasUsed = true;
+    }
+    
+    this.playSound('click');
+  }
+
+  skipQuestion() {
+    if (this.state.isRoundOver) return;
+
+    this.state.isRoundOver = true;
+    
+    // Pass & Play skip handling
+    if (this.state.currentGameMode === 'passplay') {
+      const cp = this.state.passPlay.currentPlayer;
+      const player = this.state.passPlay[`player${cp}`];
+      
+      player.questionsDone++;
+      this.state.passPlay.helpMode = false;
+      this.state.passPlay.helpingPlayer = null;
+      
+      this.dom.displays.clueText.innerHTML =
+        `<span class="clue-feedback incorrect">Skipped! The answer was: ${this.state.currentAnswer}</span>`;
+      
+      this.disableKeyboard();
+      this.dom.buttons.skipBtn.disabled = true;
+      this.dom.containers.continueOverlay.classList.add('visible');
+      this.playSound('skip');
+      return;
+    }
+    
+    // Standard mode
+    const currentQuestion = this.state.gameQuestions[this.state.currentQuestionIndex - 1];
+    this.state.playedQuestions.push({ ...currentQuestion, status: 'skipped' });
+    this.markClueAsSeen(this.state.selectedCategory, currentQuestion.title);
+
+    this.dom.displays.clueText.innerHTML =
+      `<span class="clue-feedback incorrect">Skipped! The answer was: ${this.state.currentAnswer}</span>`;
+
+    this.disableKeyboard();
+    this.dom.buttons.skipBtn.disabled = true;
+    // Show Continue only after skip
+    this.dom.containers.continueOverlay.classList.add('visible');
+
+    this.playSound('skip');
+  }
+
+  updateGameStatusDisplay() {
+    const cur = Math.min(this.state.currentQuestionIndex, this.state.gameQuestions.length);
+    
+    // Update progress
+    this.dom.displays.gameProgressDisplay.textContent = `${cur}/${this.state.gameQuestions.length}`;
+    
+    // Update category
+    if (this.dom.displays.categoryDisplay) {
+      this.dom.displays.categoryDisplay.textContent = this.state.selectedCategory || 'Game';
+    }
+    
+    // Update strikes (simple emoji style)
+    const strikesLeft = this.state.strikesLeft;
+    let strikesHTML = '';
+    for (let i = 0; i < 3; i++) {
+      strikesHTML += i < strikesLeft ? '❌' : '⬜';
+    }
+    this.dom.displays.strikesDisplay.textContent = strikesHTML;
+    
+    // Update score
+    this.dom.displays.gameScoreDisplay.textContent = this.state.totalScore;
+    
+    // Update hints remaining
+    if (this.dom.displays.hintsDisplay) {
+      this.dom.displays.hintsDisplay.textContent = `${this.state.hintsRemaining}/3`;
+    }
+    
+    // Update button states
+    if (this.dom.buttons.skipBtn) {
+      this.dom.buttons.skipBtn.disabled = this.state.isRoundOver;
+    }
+  }
+
+  // On final strike: reveal answer, then end game
+  revealAnswerAndEnd() {
+    this.disableKeyboard();
+    this.state.isRoundOver = true;
+
+    if (this.state.currentGameMode === 'passplay') {
+      // Pass & Play: Game over for both players when strikes run out
+      if (this.dom.displays.clueText) {
+        this.dom.displays.clueText.innerHTML =
+          `<span class="clue-feedback incorrect">Out of strikes! Game Over for both players!<br>Answer: ${this.state.currentAnswer}</span>`;
+      }
+      setTimeout(() => this.endPassPlayGame(), 1500);
+      return;
+    }
+
+    // Standard/Daily mode
+    const currentQuestion = this.state.gameQuestions[this.state.currentQuestionIndex - 1];
+    this.state.playedQuestions.push({ ...currentQuestion, status: 'missed' });
+
+    if (this.dom.displays.clueText) {
+      this.dom.displays.clueText.innerHTML =
+        `<span class="clue-feedback incorrect">Out of strikes! Answer: ${this.state.currentAnswer}</span>`;
+    }
+
+    setTimeout(() => this.endGame(true), 1500);
+  }
+
+  endGame(wasQuit = false) {
+    this.dom.displays.gameOverTitle.textContent = wasQuit ? 'Game Over' : 'Your Final Cut';
+
+    if (this.state.currentGameMode === 'daily') {
+      localStorage.setItem('pt_daily_played_' + new Date().toDateString(), 'true');
+      this.checkDailyChallengeStatus();
+      const correctCount = this.state.playedQuestions.filter(q => q.status === 'correct').length;
+      this.dom.displays.finalScore.textContent = `${correctCount} / 10`;
+      this.dom.buttons.playAgainBtn.style.display = 'none';
+      this.dom.buttons.chooseNewCategoryBtn.style.display = 'none';
+      this.dom.buttons.shareScoreBtn.style.display = 'inline-block';
+    } else {
+      this.dom.displays.finalScore.textContent = this.state.totalScore;
+      this.dom.buttons.playAgainBtn.style.display = 'inline-block';
+      this.dom.buttons.chooseNewCategoryBtn.style.display = 'inline-block';
+      this.dom.buttons.shareScoreBtn.style.display = 'none';
+      
+      // Update Play Again button text to show category
+      if (this.state.lastPlayedCategory) {
+        this.dom.buttons.playAgainBtn.textContent = `Play ${this.state.lastPlayedCategory} Again`;
+      } else {
+        this.dom.buttons.playAgainBtn.textContent = 'Play Again';
+      }
+    }
+
+    const ul = this.dom.displays.scoreBreakdown;
+    ul.innerHTML = '';
+    this.state.playedQuestions.forEach(q => {
+      const li = document.createElement('li');
+      const pts = q.status === 'correct' ? '+100' : '+0';
+      li.innerHTML = `<span>${q.title}</span><span>${pts}</span>`;
+      ul.appendChild(li);
+    });
+
+    this.showScreen('gameOver');
+    this.playSound('endGame');
+  }
+
+  playAgain() { 
+    if (this.state.lastPlayedCategory && this.state.currentGameMode === 'standard') {
+      // Replay same category
+      this.state.selectedCategory = this.state.lastPlayedCategory;
+      this.startGame();
+    } else {
+      this.showScreen('category'); 
+    }
+  }
+
+  showCredits() {
+    const wrap = this.dom.displays.creditsContent;
+    wrap.innerHTML = '';
+    this.state.playedQuestions.forEach(q => {
+      const good = q.status === 'correct';
+      const statusClass = good ? 'status-correct' : 'status-incorrect';
+      const statusLabel = good ? 'CORRECT' : (q.status === 'skipped' ? 'SKIPPED' : 'MISSED');
+      const item = document.createElement('div');
+      item.className = 'credit-item';
+      item.innerHTML = `
+        <div class="title">${q.title}</div>
+        <div class="clue">"${q.clue}"</div>
+        <div class="${statusClass}">${statusLabel}</div>
+      `;
+      wrap.appendChild(item);
+    });
+    this.showScreen('credits');
+  }
+
+  // ---------- UTIL ----------
+  shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  setupSounds() {
+    if (window.Tone && Object.keys(this.synths).length === 0) {
+      this.synths.click = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 } }).toDestination();
+      this.synths.correct = new Tone.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: 0.01, decay: 0.2, sustain: 0, release: 0.2 } }).toDestination();
+      this.synths.incorrect = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.2 } }).toDestination();
+      this.synths.winRound = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'fatsawtooth' }, envelope: { attack: 0.01, decay: 0.4, sustain: 0, release: 0.2 } }).toDestination();
+      this.synths.skip = new Tone.Synth({ oscillator: { type: 'square' }, envelope: { attack: 0.2, decay: 0.2, sustain: 0, release: 0.1 } }).toDestination();
+      this.synths.endGame = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.1, decay: 0.5, sustain: 0, release: 0.2 } }).toDestination();
+    }
+  }
+
+  playSound(name) {
+    if (!this.settings.sound || !window.Tone) return;
+    this.setupSounds();
+    if (!this.synths[name]) return;
+    Tone.start().then(() => {
+      switch (name) {
+        case 'click': this.synths.click.triggerAttackRelease('C5', '8n'); break;
+        case 'correct': this.synths.correct.triggerAttackRelease('G5', '8n'); break;
+        case 'incorrect': this.synths.incorrect.triggerAttackRelease('C3', '8n'); break;
+        case 'winRound': this.synths.winRound.triggerAttackRelease(['C4','E4','G4','C5'],'8n'); break;
+        case 'skip': this.synths.skip.triggerAttackRelease('F3','8n'); break;
+        case 'endGame': this.synths.endGame.triggerAttackRelease('C2','2n'); break;
+      }
+    });
+  }
+
+  toggleSpeechRecognition() {
+    // Check if browser supports speech recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    
+    if (!SpeechRecognition) {
+      alert('Speech recognition is not supported in your browser. Please try Chrome, Edge, or Safari.');
+      return;
+    }
+
+    // If already listening, stop
+    if (this.isListening && this.recognition) {
+      this.recognition.stop();
+      this.isListening = false;
+      this.dom.buttons.speakBtn.classList.remove('listening');
+      return;
+    }
+
+    // Initialize recognition if not already done
+    if (!this.recognition) {
+      this.recognition = new SpeechRecognition();
+      this.recognition.lang = 'en-US';
+      this.recognition.continuous = false;
+      this.recognition.interimResults = false;
+      this.recognition.maxAlternatives = 1;
+
+      this.recognition.onstart = () => {
+        this.isListening = true;
+        this.dom.buttons.speakBtn.classList.add('listening');
+        this.dom.buttons.speakBtn.textContent = 'Listening...';
+      };
+
+      this.recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        this.handleVoiceResult(transcript);
+      };
+
+      this.recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        this.isListening = false;
+        this.dom.buttons.speakBtn.classList.remove('listening');
+        this.dom.buttons.speakBtn.textContent = 'Speak';
+        
+        if (event.error === 'no-speech') {
+          alert('No speech detected. Please try again.');
+        } else if (event.error === 'not-allowed') {
+          alert('Microphone access denied. Please enable microphone permissions.');
+        } else {
+          alert('Speech recognition error: ' + event.error);
+        }
+      };
+
+      this.recognition.onend = () => {
+        this.isListening = false;
+        this.dom.buttons.speakBtn.classList.remove('listening');
+        this.dom.buttons.speakBtn.textContent = 'Speak';
+      };
+    }
+
+    // Start listening
+    try {
+      this.recognition.start();
+    } catch (e) {
+      console.error('Failed to start recognition:', e);
+      alert('Failed to start speech recognition. Please try again.');
+    }
+  }
+
+  handleVoiceResult(transcript) {
+    // Show confirmation modal with transcript
+    this.currentVoiceTranscript = transcript;
+    if (this.dom.containers.voiceTranscript) {
+      this.dom.containers.voiceTranscript.textContent = transcript.toUpperCase();
+    }
+    if (this.dom.containers.voiceModal) {
+      this.dom.containers.voiceModal.classList.add('active');
+    }
+  }
+
+  confirmVoiceInput() {
+    // Close modal
+    if (this.dom.containers.voiceModal) {
+      this.dom.containers.voiceModal.classList.remove('active');
+    }
+
+    // Process the answer as if typed
+    if (this.currentVoiceTranscript) {
+      const guess = this.currentVoiceTranscript.toUpperCase().replace(/[^A-Z\s]/g, '');
+      
+      // Check if guess matches the answer
+      const cleanAnswer = this.state.currentAnswer.toUpperCase().replace(/[^A-Z\s]/g, '');
+      
+      if (guess === cleanAnswer) {
+        // Correct!
+        this.checkWinCondition();
+      } else {
+        // Incorrect - show feedback
+        this.dom.displays.clueText.innerHTML = '<div class="clue-feedback incorrect">Not quite! Try again.</div>';
+        this.animate(this.dom.containers.screenBox, 'animate-shake');
+        this.playSound('incorrect');
+      }
+    }
+    
+    this.currentVoiceTranscript = null;
+  }
+
+  cancelVoiceInput() {
+    // Close modal and reset
+    if (this.dom.containers.voiceModal) {
+      this.dom.containers.voiceModal.classList.remove('active');
+    }
+    this.currentVoiceTranscript = null;
+  }
+
+  // ---------- PASS & PLAY ----------
+  startPassPlay() {
+    // Get player names
+    const p1 = this.dom.passPlayInputs.player1Name.value.trim() || 'Player 1';
+    const p2 = this.dom.passPlayInputs.player2Name.value.trim() || 'Player 2';
+    
+    // Reset state
+    this.state.currentGameMode = 'passplay';
+    this.state.passPlay.player1 = { name: p1, score: 0, helpsRemaining: 3, category: null, questionsDone: 0 };
+    this.state.passPlay.player2 = { name: p2, score: 0, helpsRemaining: 3, category: null, questionsDone: 0 };
+    this.state.passPlay.currentPlayer = 1;
+    this.state.passPlay.helpMode = false;
+    this.state.passPlay.helpingPlayer = null;
+    this.state.strikesLeft = 3;
+    
+    // Show handoff to Player 1 for category selection
+    this.showHandoff(1, 'category');
+  }
+
+  showHandoff(playerNum, action) {
+    const player = this.state.passPlay[`player${playerNum}`];
+    
+    if (action === 'category') {
+      this.dom.passPlayInputs.handoffTitle.textContent = `${player.name}'s Turn!`;
+      this.dom.passPlayInputs.handoffMessage.textContent = `Choose your category for 5 questions`;
+    } else if (action === 'question') {
+      this.dom.passPlayInputs.handoffTitle.textContent = `${player.name}'s Turn!`;
+      this.dom.passPlayInputs.handoffMessage.textContent = `Get ready for question ${player.questionsDone + 1}/5`;
+    } else if (action === 'complete') {
+      this.dom.passPlayInputs.handoffTitle.textContent = `${player.name}'s Round Complete!`;
+      this.dom.passPlayInputs.handoffMessage.textContent = `Score: ${player.score} points`;
+    }
+    
+    this.showScreen('handoff');
+  }
+
+  continueFromHandoff() {
+    const cp = this.state.passPlay.currentPlayer;
+    const player = this.state.passPlay[`player${cp}`];
+    
+    // If they haven't picked category yet
+    if (!player.category) {
+      this.showScreen('category');
+      return;
+    }
+    
+    // If they've done 5 questions, switch players or end game
+    if (player.questionsDone >= 5) {
+      if (cp === 1 && this.state.passPlay.player2.questionsDone < 5) {
+        // Switch to player 2
+        this.state.passPlay.currentPlayer = 2;
+        this.showHandoff(2, this.state.passPlay.player2.category ? 'question' : 'category');
+      } else {
+        // Both done - game over
+        this.endPassPlayGame();
+      }
+      return;
+    }
+    
+    // Continue to next question
+    this.showScreen('game');
+    this.nextQuestion();
+  }
+
+  setupPassPlayQuestions(playerNum, category) {
+    const player = this.state.passPlay[`player${playerNum}`];
+    const categoryClues = this.categoryData.get(category)?.clues || [];
+    
+    // Get 5 questions for this player
+    const shuffled = this.shuffleArray([...categoryClues]);
+    player.questions = shuffled.slice(0, 5);
+  }
+
+  askForHelp() {
+    const cp = this.state.passPlay.currentPlayer;
+    const player = this.state.passPlay[`player${cp}`];
+    
+    if (player.helpsRemaining <= 0) {
+      alert('No help requests remaining!');
+      return;
+    }
+    
+    // Show help request modal
+    const otherPlayer = cp === 1 ? 2 : 1;
+    const otherName = this.state.passPlay[`player${otherPlayer}`].name;
+    
+    this.dom.passPlayInputs.helpRequestMessage.textContent = 
+      `${player.name} needs your help, ${otherName}!`;
+    
+    this.dom.containers.helpRequestModal.classList.add('active');
+  }
+
+  acceptHelp() {
+    const cp = this.state.passPlay.currentPlayer;
+    const hp = cp === 1 ? 2 : 1;
+    
+    this.state.passPlay[`player${cp}`].helpsRemaining--;
+    this.state.passPlay.helpMode = true;
+    this.state.passPlay.helpingPlayer = hp;
+    
+    this.dom.containers.helpRequestModal.classList.remove('active');
+    
+    // Update Ask Help button text
+    this.updateAskHelpButton();
+    
+    // Keep the clue visible, add helper message below
+    const helperName = this.state.passPlay[`player${hp}`].name;
+    const currentClue = this.state.passPlay[`player${cp}`].questions[this.state.passPlay[`player${cp}`].questionsDone].clue;
+    this.dom.displays.clueText.innerHTML = 
+      `<div style="margin-bottom: 10px;">${currentClue}</div>
+      <div style="color: var(--accent-pen-green); font-size: 1.1rem; font-weight: bold;">
+        🤝 ${helperName} is helping! Solve to earn 25 points
+      </div>`;
+  }
+
+  declineHelp() {
+    this.dom.containers.helpRequestModal.classList.remove('active');
+  }
+
+  updateAskHelpButton() {
+    if (this.state.currentGameMode !== 'passplay') return;
+    
+    const cp = this.state.passPlay.currentPlayer;
+    const player = this.state.passPlay[`player${cp}`];
+    
+    if (this.dom.buttons.askHelpBtn) {
+      this.dom.buttons.askHelpBtn.textContent = `Ask for Help (${player.helpsRemaining})`;
+      this.dom.buttons.askHelpBtn.disabled = player.helpsRemaining <= 0;
+    }
+  }
+
+  endPassPlayGame() {
+    const p1 = this.state.passPlay.player1;
+    const p2 = this.state.passPlay.player2;
+    
+    const winner = p1.score > p2.score ? p1 : (p2.score > p1.score ? p2 : null);
+    
+    this.dom.displays.gameOverTitle.textContent = winner 
+      ? `🏆 ${winner.name} Wins! 🏆`
+      : "It's a Tie!";
+    
+    this.dom.displays.finalScore.textContent = '';
+    
+    const ul = this.dom.displays.scoreBreakdown;
+    ul.innerHTML = '';
+    
+    const li1 = document.createElement('li');
+    li1.innerHTML = `<span>${p1.name}</span><span>${p1.score}</span>`;
+    ul.appendChild(li1);
+    
+    const li2 = document.createElement('li');
+    li2.innerHTML = `<span>${p2.name}</span><span>${p2.score}</span>`;
+    ul.appendChild(li2);
+    
+    // Store player names for potential replay
+    this.tempPassPlayNames = { p1: p1.name, p2: p2.name };
+    
+    // Hide share button, show play again
+    this.dom.buttons.shareScoreBtn.style.display = 'none';
+    this.dom.buttons.playAgainBtn.style.display = 'none';
+    
+    // Change "Choose New Category" to open confirmation modal
+    this.dom.buttons.chooseNewCategoryBtn.textContent = 'Play Again';
+    this.dom.buttons.chooseNewCategoryBtn.style.display = 'inline-block';
+    this.dom.buttons.chooseNewCategoryBtn.onclick = () => {
+      this.dom.containers.playAgainConfirmModal.classList.add('active');
+    };
+    
+    this.showScreen('gameOver');
+    this.playSound('endGame');
+  }
+
+  playAgainPassPlay(samePlayers) {
+    this.dom.containers.playAgainConfirmModal.classList.remove('active');
+    
+    if (samePlayers && this.tempPassPlayNames) {
+      // Pre-fill names and start game
+      this.dom.passPlayInputs.player1Name.value = this.tempPassPlayNames.p1;
+      this.dom.passPlayInputs.player2Name.value = this.tempPassPlayNames.p2;
+      this.startPassPlay();
+    } else {
+      // Clear names and go to setup
+      this.dom.passPlayInputs.player1Name.value = '';
+      this.dom.passPlayInputs.player2Name.value = '';
+      this.showScreen('passPlaySetup');
+    }
+  }
+
+  // ---------- DAILY ----------
+  checkDailyChallengeStatus() {
+    try {
+      const key = 'pt_daily_played_' + new Date().toDateString();
+      const played = localStorage.getItem(key);
+      const btn = this.dom.buttons.dailyChallengeBtn;
+      if (btn) {
+        btn.disabled = !!played;
+        btn.textContent = played ? 'Daily ✅' : 'Daily Challenge';
+        btn.setAttribute('aria-pressed', !!played);
+      }
+    } catch (e) {
+      console.error('Daily status error:', e);
+    }
+  }
+
+  startDailyChallenge() {
+    try {
+      const key = 'pt_daily_played_' + new Date().toDateString();
+      if (localStorage.getItem(key)) {
+        alert("You've already completed today's challenge!");
+        return;
+      }
+      this.state.currentGameMode = 'daily';
+      this.resetGameState();
+      this.state.gameQuestions = this.getDailyQuestions();
+      this.state.currentQuestionIndex = 0;
+
+      this.showScreen('game');
+      this.nextQuestion();
+      this.playSound('start');
+    } catch (e) {
+      console.error('Failed to start daily:', e);
+    }
+  }
+
+  getDailyQuestions() {
+    const d = new Date();
+    this._randomSeed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    const arr = [...this.allClues];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(this.seededRandom() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr.slice(0, 10);
+  }
+
+  seededRandom() {
+    this._randomSeed = (this._randomSeed * 9301 + 49297) % 233280;
+    return this._randomSeed / 233280.0;
+  }
+
+  shareDailyScore() {
+    const correctCount = this.state.playedQuestions.filter(q => q.status === 'correct').length;
+    const emojiGrid = this.state.playedQuestions.map(q => {
+      if (q.status === 'correct') return '🟩';
+      if (q.status === 'skipped') return '🟨';
+      return '🟥';
+    }).join('');
+    const today = new Date();
+    const dateString = `${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}`;
+    const shareText = `Plot Twisted - Daily Challenge ${dateString}\n\nI got ${correctCount}/10 correct!\n\n🎬 ${emojiGrid}\n\nCan you beat my score?`;
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareText).then(() => this.showCopiedFeedback())
+        .catch(() => this.copyTextFallback(shareText));
+    } else {
+      this.copyTextFallback(shareText);
+    }
+  }
+
+  copyTextFallback(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); this.showCopiedFeedback(); } catch (e) { console.error('Copy failed'); }
+    document.body.removeChild(ta);
+  }
+
+  showCopiedFeedback() {
+    const btn = this.dom.buttons.shareScoreBtn;
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 2000);
+  }
+
+  // ---------- SEEN / SHUFFLE ----------
+  getSeenClues(category) {
+    try {
+      const seen = localStorage.getItem(`seenClues_${category}`);
+      return seen ? JSON.parse(seen) : [];
+    } catch { return []; }
+  }
+  markClueAsSeen(category, title) {
+    try {
+      if (this.state.currentGameMode === 'daily') return; // don't track for daily
+      const seen = this.getSeenClues(category);
+      if (!seen.includes(title)) {
+        seen.push(title);
+        localStorage.setItem(`seenClues_${category}`, JSON.stringify(seen));
+      }
+    } catch {}
+  }
+  getAvailableClues(category) {
+    const allInCategory = this.categoryData.get(category)?.clues || [];
+    const seen = this.getSeenClues(category);
+    return allInCategory.filter(c => !seen.includes(c.title));
+  }
+  resetSeenClues(category) {
+    try { localStorage.removeItem(`seenClues_${category}`); } catch {}
+  }
+}
+
+/* === Keyboard/Viewport spacing helper (unchanged) === */
+(function () {
+  const root = document.documentElement;
+  const keyboardArea = document.getElementById('keyboard-area');
+
+  function updateKeyboardVars() {
+    if (keyboardArea) {
+      root.style.setProperty('--kbui', keyboardArea.offsetHeight + 'px');
+    }
+    if (window.visualViewport) {
+      const osk = Math.max(0, window.innerHeight - window.visualViewport.height);
+      root.style.setProperty('--osk', osk + 'px');
+    }
+  }
+
+  updateKeyboardVars();
+  if (window.ResizeObserver && keyboardArea) new ResizeObserver(updateKeyboardVars).observe(keyboardArea);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateKeyboardVars);
+    window.visualViewport.addEventListener('scroll', updateKeyboardVars);
+  }
+})();
+    </script>
+</body>
+</html>
